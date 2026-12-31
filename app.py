@@ -5,6 +5,7 @@ from datetime import datetime
 import networkx as nx
 import streamlit as st
 from radar_canvas import render_doomsday_radar
+from home_screen import render_home_screen
 
 # ------------------------------------------------------------------
 # Auto-detect custom logo (PNG / JPG / WEBP)
@@ -22,6 +23,43 @@ st.set_page_config(
     page_icon=LOGO_PATH if LOGO_PATH else "☣️",
     layout="wide",
 )
+if "view" not in st.session_state:
+    st.session_state.view = "home"
+
+if st.session_state.view == "home":
+    st.markdown(
+        """
+        <style>
+        .stApp { background: #030705 !important; }
+        header[data-testid="stHeader"] { background: transparent !important; }
+        section[data-testid="stSidebar"] { display: none; }
+        .block-container { padding-top: 0.6rem !important; padding-bottom: 1rem !important; max-width: 1380px !important; }
+        div.stButton > button[kind="primary"] {
+            font-family: Consolas, 'Courier New', monospace !important;
+            font-size: 0.98rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.14em !important;
+            padding: 0.85rem 1.8rem !important;
+            background: linear-gradient(90deg, #00A844, #00E676, #00C853) !important;
+            color: #020804 !important;
+            border: 1px solid #69F0AE !important;
+            border-radius: 10px !important;
+            box-shadow: 0 0 28px rgba(0, 230, 118, 0.55) !important;
+        }
+        div.stButton > button[kind="primary"]:hover {
+            box-shadow: 0 0 42px rgba(0, 230, 118, 0.92) !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    render_home_screen(height=635)
+    _, mid, _ = st.columns([1.2, 1.5, 1.2])
+    with mid:
+        if st.button("⚡ ENTER COMMAND CENTER", type="primary", use_container_width=True):
+            st.session_state.view = "dashboard"
+            st.rerun()
+    st.stop()
 
 # ------------------------------------------------------------------
 # Offline-Safe Doomsday CSS + Animations
@@ -397,7 +435,10 @@ with st.sidebar:
     sec_priority = st.slider("UPTIME ↔ SECURITY BIAS", 0.0, 1.0, 0.7, step=0.1)
     mode_lbl = "SECURITY-FIRST" if sec_priority >= 0.6 else "BALANCED" if sec_priority >= 0.4 else "UPTIME-FIRST"
     st.caption(f"ACTIVE DOCTRINE: `{mode_lbl}`")
-
+    st.divider()
+    if st.button("← HOME SCREEN", use_container_width=True):
+        st.session_state.view = "home"
+        st.rerun()
 # ------------------------------------------------------------------
 # 7. Live state
 # ------------------------------------------------------------------
