@@ -41,37 +41,19 @@ st.set_page_config(
     layout="wide",
 )
 
-# Monochrome inverted difference-blend cursor installed on the main Streamlit page
+# Always-on sci-fi button beep SFX (Web Audio API, fires instantly on pointerdown)
 import streamlit.components.v1 as _st_components
 _st_components.html(
     """
     <script>
     try {
       const doc = window.parent.document;
-      if (!doc.getElementById("doom-invert-cursor")) {
-        const c = doc.createElement("div");
-        c.id = "doom-invert-cursor";
-        c.style.cssText = "position:fixed;top:0;left:0;width:18px;height:18px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);opacity:0;transition:width .16s ease,height .16s ease,opacity .12s ease;";
-        doc.body.appendChild(c);
+      // Clean up any previously injected custom cursor element
+      const oldC = doc.getElementById("doom-invert-cursor");
+      if (oldC) oldC.remove();
+      const oldS = doc.getElementById("doom-invert-cursor-style");
+      if (oldS) oldS.remove();
 
-        let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
-        doc.addEventListener("pointermove", e => {
-          tx = e.clientX; ty = e.clientY;
-          if (!vis) { cx = tx; cy = ty; vis = true; }
-          c.style.opacity = "1";
-          const hit = e.target && e.target.closest ? e.target.closest("button, a, input, [role='button'], [data-baseweb='select']") : null;
-          c.style.width = hit ? "28px" : "18px";
-          c.style.height = hit ? "28px" : "18px";
-        }, true);
-        doc.documentElement.addEventListener("pointerleave", () => { vis = false; c.style.opacity = "0"; });
-        (function loop() {
-          cx += (tx - cx) * 0.30; cy += (ty - cy) * 0.30;
-          c.style.left = cx + "px"; c.style.top = cy + "px";
-          requestAnimationFrame(loop);
-        })();
-      }
-
-      // Always-on sci-fi button beep SFX (Web Audio API, fires instantly on pointerdown)
       if (!doc.defaultView.__doomSfxInstalled) {
         doc.defaultView.__doomSfxInstalled = true;
         let _ac = null;
@@ -139,9 +121,6 @@ if st.session_state.view == "home":
         """
         <style>
         .stApp { background: #000000 !important; }
-        html, body, .stApp, .stApp * {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='%23ffffff' fill-opacity='0.92' stroke='%23000000' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, auto !important;
-        }
         header[data-testid="stHeader"] { background: transparent !important; }
         section[data-testid="stSidebar"] { display: none; }
         .block-container { padding-top: 0.6rem !important; padding-bottom: 1rem !important; max-width: 1380px !important; }
@@ -196,18 +175,6 @@ if st.session_state.view == "home":
             st.session_state.view = "dashboard"
             st.rerun()
     st.stop()
-
-st.markdown(
-    """
-    <style>
-    /* Always-visible crisp monochrome circle cursor across entire app */
-    html, body, .stApp, .stApp *, section[data-testid="stSidebar"], section[data-testid="stSidebar"] * {
-        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='6.5' fill='%23ffffff' fill-opacity='0.92' stroke='%23000000' stroke-width='1.5'/%3E%3C/svg%3E") 10 10, auto !important;
-    }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
 
 # ------------------------------------------------------------------
 # Offline-Safe Doomsday CSS + Animations
