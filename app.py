@@ -30,7 +30,7 @@ if st.session_state.view == "home":
     st.markdown(
         """
         <style>
-        .stApp { background: #030705 !important; }
+        .stApp { background: #000000 !important; }
         header[data-testid="stHeader"] { background: transparent !important; }
         section[data-testid="stSidebar"] { display: none; }
         .block-container { padding-top: 0.6rem !important; padding-bottom: 1rem !important; max-width: 1380px !important; }

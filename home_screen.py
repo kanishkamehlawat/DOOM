@@ -32,8 +32,8 @@ _HOME_HTML = """
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: #030705;
-    color: #E6F4EC;
+    background: #000000;
+    color: #F5F3FF;
     font-family: 'Bahnschrift', 'Segoe UI', system-ui, sans-serif;
   }
 
@@ -41,10 +41,9 @@ _HOME_HTML = """
     position: relative;
     width: 100%; height: 630px;
     border-radius: 16px;
-    border: 1px solid rgba(0, 230, 118, 0.25);
-    background:
-      radial-gradient(ellipse at 50% 54%, rgba(124, 58, 237, 0.16) 0%, rgba(0, 230, 118, 0.11) 26%, rgba(4, 12, 8, 0.94) 56%, #020503 84%);
-    box-shadow: inset 0 0 80px rgba(0, 230, 118, 0.08), 0 0 40px rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(180, 155, 255, 0.30);
+    background: #000000;
+    box-shadow: inset 0 0 60px rgba(139, 92, 246, 0.06), 0 0 40px rgba(0, 0, 0, 0.95);
     overflow: hidden;
   }
 
@@ -53,10 +52,10 @@ _HOME_HTML = """
     z-index: 1; pointer-events: none;
   }
 
-  /* Corner brackets */
+  /* Corner brackets matching card violet-emerald theme */
   .corner {
     position: absolute; width: 20px; height: 20px; z-index: 10;
-    border-color: rgba(0, 230, 118, 0.62); border-style: solid; pointer-events: none;
+    border-color: rgba(196, 181, 253, 0.65); border-style: solid; pointer-events: none;
   }
   .tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
   .tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
@@ -69,8 +68,7 @@ _HOME_HTML = """
   .preloader {
     position: absolute; inset: 0; z-index: 40;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background:
-      radial-gradient(circle at 50% 46%, rgba(0, 230, 118, 0.16) 0%, rgba(124, 58, 237, 0.12) 26%, #020704 58%, #010202 100%);
+    background: #000000;
     transition: opacity 0.7s ease, transform 0.7s ease;
     cursor: pointer;
   }
@@ -143,23 +141,23 @@ _HOME_HTML = """
     position: relative; z-index: 9;
     display: flex; justify-content: space-between; align-items: center;
     height: 50px; padding: 0 28px;
-    border-bottom: 1px solid rgba(0, 230, 118, 0.16);
-    background: linear-gradient(180deg, rgba(2, 8, 5, 0.90), rgba(2, 8, 5, 0.35));
+    border-bottom: 1px solid rgba(196, 181, 253, 0.18);
+    background: #000000;
     font-family: Consolas, 'Courier New', monospace;
     font-size: 11px; letter-spacing: 0.12em;
   }
-  .brand { color: #E6F4EC; font-weight: 700; display: flex; align-items: center; gap: 9px; }
+  .brand { color: #F5F3FF; font-weight: 700; display: flex; align-items: center; gap: 9px; }
   .dot {
-    width: 8px; height: 8px; border-radius: 50%; background: #00E676;
-    box-shadow: 0 0 12px #00E676;
+    width: 8px; height: 8px; border-radius: 50%; background: #34D399;
+    box-shadow: 0 0 12px #34D399;
     animation: pulseDot 1.6s ease-in-out infinite;
   }
-  .nav-right { display: flex; align-items: center; gap: 18px; color: #8AB09B; }
-  .nav-right b { color: #00E676; }
+  .nav-right { display: flex; align-items: center; gap: 18px; color: #9F94C4; }
+  .nav-right b { color: #C4B5FD; }
   .replay-btn {
-    background: rgba(0, 230, 118, 0.10);
-    color: #69F0AE;
-    border: 1px solid rgba(0, 230, 118, 0.38);
+    background: rgba(167, 139, 250, 0.12);
+    color: #DDD6FE;
+    border: 1px solid rgba(196, 181, 253, 0.45);
     border-radius: 6px;
     padding: 4px 10px;
     font-family: Consolas, monospace; font-size: 10px; letter-spacing: 0.1em;
@@ -167,8 +165,8 @@ _HOME_HTML = """
     transition: all 0.2s ease;
   }
   .replay-btn:hover {
-    background: rgba(0, 230, 118, 0.24);
-    box-shadow: 0 0 12px rgba(0, 230, 118, 0.35);
+    background: rgba(167, 139, 250, 0.26);
+    box-shadow: 0 0 14px rgba(167, 139, 250, 0.45);
   }
   @keyframes pulseDot {
     0%, 100% { transform: scale(1); opacity: 1; }
@@ -189,65 +187,50 @@ _HOME_HTML = """
     white-space: nowrap;
   }
   .scene-title {
-    font-size: 32px; font-weight: 900; letter-spacing: 0.10em; color: #F1F8F4;
-    text-shadow: 0 0 18px rgba(0, 230, 118, 0.45);
+    font-size: 32px; font-weight: 900; letter-spacing: 0.10em; color: #F5F3FF;
+    text-shadow: 0 0 18px rgba(196, 181, 253, 0.55), 0 0 32px rgba(52, 211, 153, 0.25);
     line-height: 1.05;
   }
-  .scene-title span { color: #00E676; }
+  .scene-title span { color: #34D399; }
   .scene-sub {
-    font-size: 13px; color: #A9CBB8; letter-spacing: 0.04em; margin-top: 3px;
+    font-size: 13px; color: #B8AEE0; letter-spacing: 0.04em; margin-top: 3px;
   }
 
-  /* Swoosh Trail SVG overlay (behind main card, connects card -> mini cards) */
+  /* Swoosh Trail SVG overlay (starts cleanly at card's outer edges!) */
   svg#trails {
     position: absolute; inset: 0; width: 100%; height: 100%;
     z-index: 3; pointer-events: none;
   }
   .trail-line {
     fill: none;
-    stroke-width: 2;
+    stroke-width: 1.9;
     stroke-linecap: round;
     opacity: 0;
     transition: stroke-dashoffset 0.58s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
   }
   .trail-line.left-t  { stroke: url(#trailL); }
   .trail-line.right-t { stroke: url(#trailR); }
-  .trail-line.dealt   { opacity: 0.36; }
-  .trail-line.hot     { opacity: 0.95; stroke-width: 3; filter: drop-shadow(0 0 8px #00E676); }
-  .trail-line.right-t.hot { filter: drop-shadow(0 0 8px #A78BFA); }
+  .trail-line.dealt   { opacity: 0.42; }
+  .trail-line.hot     { opacity: 1; stroke-width: 2.8; filter: drop-shadow(0 0 8px #B49BFF); }
 
-  /* Full Glowing Ace Card — NO CIRCLE, NO RINGS */
+  /* Full Glowing Ace Card on seamless pure black — NO box, NO circle */
   .ace-wrap {
     position: absolute;
-    left: 50%; top: 56%;
+    left: 50%; top: 55%;
     transform: translate(-50%, -50%);
-    width: 340px; height: 455px;
+    width: 345px; height: 460px;
     z-index: 6;
     display: flex; align-items: center; justify-content: center;
     animation: aceFloat 4.2s ease-in-out infinite;
-    mix-blend-mode: screen;
     pointer-events: none;
   }
   @keyframes aceFloat {
     0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
     50%      { transform: translate(-50%, -50%) translateY(-8px); }
   }
-  /* Soft green + violet flame aura behind the card (NOT a circle border!) */
+  /* Subtle edge flame glow tucked cleanly right behind the card silhouette */
   .ace-aura {
-    position: absolute;
-    inset: -26px -34px;
-    background:
-      radial-gradient(ellipse at 32% 18%, rgba(0, 230, 118, 0.36), transparent 55%),
-      radial-gradient(ellipse at 62% 38%, rgba(167, 139, 250, 0.34), transparent 58%),
-      radial-gradient(ellipse at 50% 82%, rgba(0, 230, 118, 0.22), transparent 55%);
-    filter: blur(22px);
-    animation: auraPulse 3.2s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-  @keyframes auraPulse {
-    0%, 100% { opacity: 0.72; transform: scale(0.96); }
-    50%      { opacity: 1;    transform: scale(1.06); }
+    display: none;
   }
   .ace-card {
     position: relative; z-index: 1;
@@ -256,11 +239,11 @@ _HOME_HTML = """
     overflow: visible;
     background: transparent;
     box-shadow: none;
-    filter: drop-shadow(0 0 22px rgba(0, 230, 118, 0.25)) drop-shadow(0 0 38px rgba(167, 139, 250, 0.28));
-    transition: transform 0.25s ease, filter 0.25s ease;
+    mix-blend-mode: lighten;
+    transition: filter 0.25s ease;
   }
   .ace-card.flash {
-    filter: drop-shadow(0 0 38px rgba(0, 230, 118, 0.85)) drop-shadow(0 0 68px rgba(167, 139, 250, 0.78)) brightness(1.18);
+    filter: brightness(1.22) drop-shadow(0 0 26px rgba(180, 155, 255, 0.72));
   }
   .ace-card img {
     width: 100%; height: 100%;
@@ -268,7 +251,6 @@ _HOME_HTML = """
     object-position: center center;
     display: block;
   }
-  /* Subtle floating sheen disabled on transparent blend so zero box outline shows */
   .ace-shine { display: none; }
   @keyframes shineSweep {
     0%   { transform: translateX(-140%); }
@@ -282,25 +264,26 @@ _HOME_HTML = """
   }
   .ace-fallback b { color: #00E676; }
 
-  /* Swooshing Mini Feature Cards (start hidden BEHIND Ace card!) */
+  /* All 6 Mini Feature Cards unified in the Ace Card theme:
+     matte black fill + glowing lavender-violet border + emerald tag accents! */
   .mcard {
     position: absolute; z-index: 5;
     width: 248px;
-    background: linear-gradient(155deg, rgba(8, 22, 14, 0.94), rgba(6, 13, 10, 0.94));
-    border: 1px solid rgba(0, 230, 118, 0.38);
-    border-top: 2.5px solid #00E676;
+    background: linear-gradient(155deg, rgba(10, 7, 18, 0.94), rgba(3, 3, 6, 0.96));
+    border: 1px solid rgba(196, 181, 253, 0.42);
+    border-top: 2px solid #C4B5FD;
     border-radius: 12px;
     padding: 13px 15px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(0, 230, 118, 0.12);
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.78),
+      0 0 18px rgba(167, 139, 250, 0.16),
+      inset 0 0 16px rgba(167, 139, 250, 0.05);
     opacity: 0;
     cursor: pointer;
     pointer-events: none;
     will-change: transform, opacity;
   }
   .mcard.right {
-    border-color: rgba(167, 139, 250, 0.42);
-    border-top: 2.5px solid #A78BFA;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(167, 139, 250, 0.14);
     text-align: right;
   }
   .mcard.landed {
@@ -308,31 +291,25 @@ _HOME_HTML = """
   }
   .mcard.landed:hover {
     transform: translate(0px, -4px) scale(1.04) rotate(0deg) !important;
-    border-color: #69F0AE;
-    box-shadow: 0 0 26px rgba(0, 230, 118, 0.38), 0 12px 28px rgba(0, 0, 0, 0.65);
+    border-color: #E9D5FF;
+    box-shadow:
+      0 0 26px rgba(196, 181, 253, 0.46),
+      0 0 14px rgba(52, 211, 153, 0.22),
+      0 12px 28px rgba(0, 0, 0, 0.80);
   }
-  .mcard.right.landed:hover {
-    border-color: #C4B5FD;
-    box-shadow: 0 0 26px rgba(167, 139, 250, 0.40), 0 12px 28px rgba(0, 0, 0, 0.65);
+  @keyframes landPopCard {
+    0%   { box-shadow: 0 0 38px rgba(196, 181, 253, 0.78), 0 0 18px rgba(52, 211, 153, 0.45); }
+    100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), 0 0 18px rgba(167, 139, 250, 0.16), inset 0 0 16px rgba(167, 139, 250, 0.05); }
   }
-  @keyframes landPopGreen {
-    0%   { box-shadow: 0 0 38px rgba(0, 230, 118, 0.78); }
-    100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(0, 230, 118, 0.12); }
-  }
-  @keyframes landPopViolet {
-    0%   { box-shadow: 0 0 38px rgba(167, 139, 250, 0.80); }
-    100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(167, 139, 250, 0.14); }
-  }
-  .mcard.flash-g { animation: landPopGreen 0.65s ease; }
-  .mcard.flash-v { animation: landPopViolet 0.65s ease; }
+  .mcard.flash-g, .mcard.flash-v { animation: landPopCard 0.65s ease; }
 
   .mc-tag {
     font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
-    letter-spacing: 0.14em; color: #00E676; margin-bottom: 4px;
+    letter-spacing: 0.14em; color: #34D399; margin-bottom: 4px;
+    text-shadow: 0 0 8px rgba(52, 211, 153, 0.45);
   }
-  .mcard.right .mc-tag { color: #C4B5FD; }
-  .mc-title { font-size: 15px; font-weight: 800; color: #EFFBF4; margin-bottom: 3px; }
-  .mc-desc { font-size: 12px; color: #A2C5B1; line-height: 1.4; }
+  .mc-title { font-size: 15px; font-weight: 800; color: #F5F3FF; margin-bottom: 3px; }
+  .mc-desc { font-size: 12px; color: #C2B8DF; line-height: 1.4; }
 
   /* Balanced resting positions around the Ace card */
   .m0 { left: 3.5%;  top: 108px; }
@@ -345,7 +322,7 @@ _HOME_HTML = """
   .sim-foot {
     position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
     font-family: Consolas, monospace; font-size: 10px; letter-spacing: 0.12em;
-    color: rgba(127, 168, 147, 0.78); z-index: 8; pointer-events: none;
+    color: rgba(184, 174, 224, 0.65); z-index: 8; pointer-events: none;
     white-space: nowrap;
   }
 
@@ -400,14 +377,14 @@ _HOME_HTML = """
     <svg id="trails">
       <defs>
         <linearGradient id="trailL" x1="100%" y1="0%" x2="0%" y2="0%">
-          <stop offset="0%" stop-color="#A78BFA"/>
-          <stop offset="50%" stop-color="#00E676"/>
-          <stop offset="100%" stop-color="#69F0AE"/>
+          <stop offset="0%" stop-color="#C4B5FD"/>
+          <stop offset="55%" stop-color="#A78BFA"/>
+          <stop offset="100%" stop-color="#34D399"/>
         </linearGradient>
         <linearGradient id="trailR" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#00E676"/>
-          <stop offset="55%" stop-color="#69F0AE"/>
-          <stop offset="100%" stop-color="#A78BFA"/>
+          <stop offset="0%" stop-color="#C4B5FD"/>
+          <stop offset="55%" stop-color="#A78BFA"/>
+          <stop offset="100%" stop-color="#34D399"/>
         </linearGradient>
       </defs>
     </svg>
@@ -536,11 +513,14 @@ function buildTrailsAndOffsets() {
     const restCy = card.offsetTop + card.offsetHeight / 2;
     const edgeX = isLeft ? (card.offsetLeft + card.offsetWidth) : card.offsetLeft;
 
-    // Curved swoosh energy trail from behind Ace card -> inner edge of mini card
-    const midX = (cx + edgeX) / 2;
-    const liftY = (restCy < cy ? -32 : restCy > cy ? 32 : -18);
+    // Curved swoosh energy trail starts right at the card's OUTER edge
+    // so NO line ever crosses over the glowing spade!
+    const startX = isLeft ? (cx - 102) : (cx + 102);
+    const startY = cy + (restCy < cy ? -32 : restCy > cy ? 32 : 0);
+    const midX = (startX + edgeX) / 2;
+    const liftY = (restCy < cy ? -26 : restCy > cy ? 26 : -14);
     const p = document.createElementNS(SVG_NS, "path");
-    p.setAttribute("d", `M ${cx.toFixed(1)} ${cy.toFixed(1)} Q ${midX.toFixed(1)} ${(cy + liftY).toFixed(1)}, ${edgeX.toFixed(1)} ${restCy.toFixed(1)}`);
+    p.setAttribute("d", `M ${startX.toFixed(1)} ${startY.toFixed(1)} Q ${midX.toFixed(1)} ${(startY + liftY).toFixed(1)}, ${edgeX.toFixed(1)} ${restCy.toFixed(1)}`);
     p.classList.add("trail-line", isLeft ? "left-t" : "right-t");
     trailsSvg.appendChild(p);
     const len = p.getTotalLength();
