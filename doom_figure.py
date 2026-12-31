@@ -438,6 +438,28 @@ function startAudio() {
 function toggleAudio() {
   if (playing) stopAudio(); else startAudio();
 }
+
+// Monochrome inverted circle cursor (mix-blend-mode: difference)
+(function() {
+  const c = document.createElement("div");
+  c.style.cssText = "position:fixed;top:0;left:0;width:26px;height:26px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:999999;transform:translate(-50%,-50%);opacity:0;transition:width .18s ease,height .18s ease,opacity .15s ease;";
+  document.body.appendChild(c);
+  document.body.style.cursor = "none";
+  let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
+  document.addEventListener("mousemove", e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!vis) { cx = tx; cy = ty; vis = true; c.style.opacity = "1"; }
+    const hit = e.target.closest("button, a");
+    c.style.width = hit ? "40px" : "26px";
+    c.style.height = hit ? "40px" : "26px";
+  });
+  document.addEventListener("mouseleave", () => { vis = false; c.style.opacity = "0"; });
+  (function loop() {
+    cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24;
+    c.style.left = cx + "px"; c.style.top = cy + "px";
+    requestAnimationFrame(loop);
+  })();
+})();
 </script>
 </body>
 </html>

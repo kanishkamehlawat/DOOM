@@ -40,6 +40,45 @@ st.set_page_config(
     page_icon=SIDEBAR_ICON_PATH if os.path.exists(SIDEBAR_ICON_PATH) else "⏱",
     layout="wide",
 )
+
+# Monochrome inverted difference-blend cursor installed on the main Streamlit page
+import streamlit.components.v1 as _st_components
+_st_components.html(
+    """
+    <script>
+    try {
+      const doc = window.parent.document;
+      if (!doc.getElementById("doom-invert-cursor")) {
+        const style = doc.createElement("style");
+        style.id = "doom-invert-cursor-style";
+        style.textContent = "body, body * { cursor: none !important; }";
+        doc.head.appendChild(style);
+
+        const c = doc.createElement("div");
+        c.id = "doom-invert-cursor";
+        c.style.cssText = "position:fixed;top:0;left:0;width:28px;height:28px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);opacity:0;transition:width .18s ease,height .18s ease,opacity .15s ease;";
+        doc.body.appendChild(c);
+
+        let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
+        doc.addEventListener("mousemove", e => {
+          tx = e.clientX; ty = e.clientY;
+          if (!vis) { cx = tx; cy = ty; vis = true; c.style.opacity = "1"; }
+          const hit = e.target && e.target.closest ? e.target.closest("button, a, input, [role='button'], [data-baseweb='select']") : null;
+          c.style.width = hit ? "44px" : "28px";
+          c.style.height = hit ? "44px" : "28px";
+        }, true);
+        doc.addEventListener("mouseleave", () => { vis = false; c.style.opacity = "0"; }, true);
+        (function loop() {
+          cx += (tx - cx) * 0.25; cy += (ty - cy) * 0.25;
+          c.style.left = cx + "px"; c.style.top = cy + "px";
+          requestAnimationFrame(loop);
+        })();
+      }
+    } catch (e) {}
+    </script>
+    """,
+    height=0,
+)
 if "view" not in st.session_state:
     st.session_state.view = "home"
 if "operator" not in st.session_state:
