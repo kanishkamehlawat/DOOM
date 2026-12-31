@@ -474,100 +474,217 @@ _HOME_HTML = """
       </div>
     </div>
 
-    <!-- Restored Hooded Metallic Armored Mask + Arcane-Cyber Rings -->
-    <div class="mask-wrap">
+    <!-- Enhanced Armored Hooded Mask + Layered Energy Rings -->
+    <div class="mask-wrap" id="maskWrap">
       <svg class="rings-svg" viewBox="0 0 400 400">
         <defs>
-          <radialGradient id="portalGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#00E676" stop-opacity="0.34"/>
-            <stop offset="65%" stop-color="#00E676" stop-opacity="0.06"/>
+          <radialGradient id="portalGlow" cx="50%" cy="48%" r="52%">
+            <stop offset="0%" stop-color="#00E676" stop-opacity="0.46"/>
+            <stop offset="48%" stop-color="#00E676" stop-opacity="0.14"/>
+            <stop offset="78%" stop-color="#00E676" stop-opacity="0.03"/>
             <stop offset="100%" stop-color="#00E676" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <circle cx="200" cy="200" r="185" fill="url(#portalGlow)"/>
+        <circle cx="200" cy="200" r="192" fill="url(#portalGlow)"/>
+
+        <!-- Outer fine HUD ring + orbiting sparks -->
         <g class="spin-cw">
-          <circle cx="200" cy="200" r="176" fill="none" stroke="#00E676" stroke-width="1.5" stroke-dasharray="18 10 4 10" opacity="0.55"/>
-          <circle cx="200" cy="200" r="168" fill="none" stroke="#69F0AE" stroke-width="0.9" stroke-dasharray="2 14" opacity="0.5"/>
+          <circle cx="200" cy="200" r="184" fill="none" stroke="rgba(0,230,118,0.34)" stroke-width="1" stroke-dasharray="2 10"/>
+          <circle cx="200" cy="200" r="176" fill="none" stroke="#00E676" stroke-width="1.6" stroke-dasharray="28 12 4 12" opacity="0.62"/>
+          <circle cx="376" cy="200" r="4" fill="#69F0AE"/>
+          <circle cx="24" cy="200" r="3.5" fill="#00E5FF"/>
         </g>
+
+        <!-- Counter-rotating hex & segmented energy ring -->
         <g class="spin-ccw">
-          <circle cx="200" cy="200" r="146" fill="none" stroke="#00E676" stroke-width="2" stroke-dasharray="60 22 14 22" opacity="0.65"/>
-          <polygon points="200,54 326,127 326,273 200,346 74,273 74,127" fill="none" stroke="rgba(0,230,118,0.28)" stroke-width="1.2"/>
+          <circle cx="200" cy="200" r="154" fill="none" stroke="#00E676" stroke-width="2.2" stroke-dasharray="72 24 14 24" opacity="0.72"/>
+          <polygon points="200,48 332,124 332,276 200,352 68,276 68,124" fill="none" stroke="rgba(0,230,118,0.30)" stroke-width="1.3"/>
+          <polygon points="200,62 320,131 320,269 200,338 80,269 80,131" fill="none" stroke="rgba(105,240,174,0.14)" stroke-width="1"/>
+          <circle cx="200" cy="46" r="3.5" fill="#00E676"/>
+          <circle cx="200" cy="354" r="3.5" fill="#00E676"/>
         </g>
+
+        <!-- Inner fast scan ring -->
         <g class="spin-fast">
-          <circle cx="200" cy="200" r="126" fill="none" stroke="#00E5FF" stroke-width="1.3" stroke-dasharray="12 40" opacity="0.55"/>
+          <circle cx="200" cy="200" r="132" fill="none" stroke="#00E5FF" stroke-width="1.5" stroke-dasharray="18 52 8 36" opacity="0.62"/>
         </g>
       </svg>
 
-      <!-- Restored Armored Mask SVG -->
-      <svg class="mask-svg" viewBox="0 0 300 300">
+      <!-- Enhanced Sculpted Armored Hooded Mask SVG -->
+      <svg class="mask-svg" id="maskSvg" viewBox="0 0 320 340">
         <defs>
-          <linearGradient id="hoodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0D3B22"/>
-            <stop offset="48%" stop-color="#072113"/>
+          <linearGradient id="hoodOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#145A34"/>
+            <stop offset="32%" stop-color="#0B331D"/>
+            <stop offset="68%" stop-color="#051A0F"/>
             <stop offset="100%" stop-color="#020B06"/>
           </linearGradient>
-          <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#8DA3AC"/>
-            <stop offset="32%" stop-color="#455A64"/>
-            <stop offset="68%" stop-color="#263238"/>
-            <stop offset="100%" stop-color="#607D8B"/>
+          <linearGradient id="hoodFoldL" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#1E874D" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#04120A" stop-opacity="0"/>
           </linearGradient>
-          <linearGradient id="metalDark" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#37474F"/>
-            <stop offset="100%" stop-color="#141C20"/>
+          <linearGradient id="hoodFoldR" x1="100%" y1="0%" x2="0%" y2="0%">
+            <stop offset="0%" stop-color="#1E874D" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#04120A" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cloakRim" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#69F0AE" stop-opacity="0.9"/>
+            <stop offset="55%" stop-color="#00E676" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#00E676" stop-opacity="0.1"/>
+          </linearGradient>
+
+          <!-- Brushed Steel Faceplate Gradients -->
+          <linearGradient id="steelBase" x1="12%" y1="0%" x2="88%" y2="100%">
+            <stop offset="0%" stop-color="#B8C8CF"/>
+            <stop offset="28%" stop-color="#6C818B"/>
+            <stop offset="54%" stop-color="#384952"/>
+            <stop offset="78%" stop-color="#222E34"/>
+            <stop offset="100%" stop-color="#586E78"/>
+          </linearGradient>
+          <linearGradient id="steelLight" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#DDE6EA" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#78909C" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#10171A" stop-opacity="0.1"/>
+          </linearGradient>
+          <linearGradient id="steelShadow" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#090F12" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#263238" stop-opacity="0.18"/>
+          </linearGradient>
+          <linearGradient id="claspGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#DCE775"/>
+            <stop offset="45%" stop-color="#9E9D24"/>
+            <stop offset="100%" stop-color="#3E4212"/>
           </linearGradient>
           <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
-            <stop offset="50%" stop-color="#B9F6CA" stop-opacity="0.7"/>
+            <stop offset="45%" stop-color="#B9F6CA" stop-opacity="0.58"/>
+            <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.75"/>
             <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
           </linearGradient>
+          <radialGradient id="eyeSpill" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00E676" stop-opacity="0.48"/>
+            <stop offset="100%" stop-color="#00E676" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ventCore" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00E676" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#00E676" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="eyeBlur" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.8" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
           <clipPath id="faceClip">
-            <path d="M100,82 L150,68 L200,82 L212,148 L194,218 L150,236 L106,218 L88,148 Z"/>
+            <path d="M160,64 L208,78 L225,134 L217,202 L192,248 L160,264 L128,248 L103,202 L95,134 L112,78 Z"/>
           </clipPath>
         </defs>
 
-        <path d="M150,14 C96,18 56,56 44,122 L32,226 L88,274 L150,282 L212,274 L268,226 L256,122 C244,56 204,18 150,14 Z"
-              fill="url(#hoodGrad)" stroke="#00E676" stroke-width="2" stroke-opacity="0.55"/>
-        <path d="M62,115 C70,62 106,36 150,34 C194,36 230,62 238,115" fill="none" stroke="#1E7D48" stroke-width="2.2" opacity="0.7"/>
-        <path d="M44,216 L76,172 M256,216 L224,172" stroke="#00E676" stroke-width="1.2" opacity="0.35"/>
+        <!-- Outer Hood & Shoulders / Cloak -->
+        <path d="M160,14 C96,16 54,58 40,132 L22,258 L62,316 L160,326 L258,316 L298,258 L280,132 C266,58 224,16 160,14 Z"
+              fill="url(#hoodOuter)" stroke="url(#cloakRim)" stroke-width="2"/>
+        <!-- Hood Drape Folds -->
+        <path d="M40,132 C56,74 96,36 160,30 C130,44 106,78 96,126 L68,284 L38,250 Z" fill="url(#hoodFoldL)"/>
+        <path d="M280,132 C264,74 224,36 160,30 C190,44 214,78 224,126 L252,284 L282,250 Z" fill="url(#hoodFoldR)"/>
+        <path d="M68,118 C80,58 118,34 160,32 C202,34 240,58 252,118" fill="none" stroke="#22A15A" stroke-width="2" opacity="0.55"/>
+        <path d="M52,188 L88,150 M268,188 L232,150" stroke="#00E676" stroke-width="1" opacity="0.28"/>
 
-        <path d="M88,88 C100,56 124,48 150,48 C176,48 200,56 212,88 L226,184 L198,246 L150,256 L102,246 L74,184 Z"
-              fill="#020804"/>
-
-        <path d="M100,82 L150,68 L200,82 L212,148 L194,218 L150,236 L106,218 L88,148 Z"
-              fill="url(#metalGrad)" stroke="#B0BEC5" stroke-width="1.6"/>
-        <path d="M100,82 L126,118 L112,172 L106,218 L88,148 Z" fill="url(#metalDark)" opacity="0.62"/>
-        <path d="M200,82 L174,118 L188,172 L194,218 L212,148 Z" fill="#10181C" opacity="0.55"/>
-        <path d="M102,102 L150,118 L198,102 L194,122 L150,134 L106,122 Z" fill="#1A2429" stroke="#78909C" stroke-width="0.9"/>
-        <line x1="150" y1="68" x2="150" y2="118" stroke="#CFD8DC" stroke-width="1.2" opacity="0.55"/>
-        <path d="M140,124 L160,124 L164,174 L150,180 L136,174 Z" fill="url(#metalGrad)" stroke="#263238" stroke-width="1"/>
-
-        <polygon points="108,128 142,135 138,148 106,143" fill="#020A05"/>
-        <polygon points="192,128 158,135 162,148 194,143" fill="#020A05"/>
-        <polygon class="doom-eye" points="111,132 139,137 136,144 110,140" fill="#00E676"/>
-        <polygon class="doom-eye" points="118,135 135,138 134,141 117,139" fill="#E8FFF2"/>
-        <polygon class="doom-eye" points="189,132 161,137 164,144 190,140" fill="#00E676"/>
-        <polygon class="doom-eye" points="182,135 165,138 166,141 183,139" fill="#E8FFF2"/>
-
-        <path d="M114,184 L186,184 L180,218 L150,228 L120,218 Z" fill="#182227" stroke="#90A4AE" stroke-width="1.2"/>
-        <g fill="#030906" stroke="#37474F" stroke-width="0.6">
-          <rect x="122" y="191" width="5" height="22" rx="1.5"/>
-          <rect x="131" y="190" width="5" height="26" rx="1.5"/>
-          <rect x="140" y="190" width="5" height="28" rx="1.5"/>
-          <rect x="148" y="190" width="5" height="29" rx="1.5"/>
-          <rect x="157" y="190" width="5" height="28" rx="1.5"/>
-          <rect x="166" y="190" width="5" height="26" rx="1.5"/>
-          <rect x="175" y="191" width="5" height="22" rx="1.5"/>
+        <!-- Shoulder Cloak Clasps (subtle metallic armor accents) -->
+        <path d="M36,282 Q160,318 284,282 L274,312 Q160,334 46,312 Z" fill="#04150C" stroke="rgba(0,230,118,0.28)" stroke-width="1"/>
+        <g opacity="0.9">
+          <circle cx="90" cy="292" r="10" fill="url(#claspGold)" stroke="#1B220B" stroke-width="1.5"/>
+          <circle cx="90" cy="292" r="4" fill="#061F11" stroke="#00E676" stroke-width="1"/>
+          <circle cx="230" cy="292" r="10" fill="url(#claspGold)" stroke="#1B220B" stroke-width="1.5"/>
+          <circle cx="230" cy="292" r="4" fill="#061F11" stroke="#00E676" stroke-width="1"/>
+          <path d="M100,294 Q160,312 220,294" fill="none" stroke="#9E9D24" stroke-width="2" stroke-dasharray="6 4" opacity="0.7"/>
         </g>
 
-        <g fill="#CFD8DC" opacity="0.85">
-          <circle cx="109" cy="92" r="2.2"/><circle cx="191" cy="92" r="2.2"/>
-          <circle cx="96" cy="152" r="2.2"/><circle cx="204" cy="152" r="2.2"/>
-          <circle cx="114" cy="212" r="2"/><circle cx="186" cy="212" r="2"/>
+        <!-- Deep Hood Shadow Recess -->
+        <path d="M90,94 C104,52 132,42 160,42 C188,42 216,52 230,94 L244,198 L212,268 L160,282 L108,268 L76,198 Z"
+              fill="#010503"/>
+
+        <!-- Sculpted Brushed-Steel Faceplate -->
+        <path d="M160,64 L208,78 L225,134 L217,202 L192,248 L160,264 L128,248 L103,202 L95,134 L112,78 Z"
+              fill="url(#steelBase)" stroke="#CFD8DC" stroke-width="1.6"/>
+
+        <!-- Sculpted Light / Shadow Facets -->
+        <path d="M160,64 L160,122 L112,118 L112,78 Z" fill="url(#steelLight)"/>
+        <path d="M160,64 L208,78 L208,118 L160,122 Z" fill="url(#steelShadow)" opacity="0.55"/>
+        <path d="M95,134 L132,158 L118,214 L128,248 L103,202 Z" fill="url(#steelLight)" opacity="0.65"/>
+        <path d="M225,134 L188,158 L202,214 L192,248 L217,202 Z" fill="url(#steelShadow)" opacity="0.78"/>
+        <!-- Inner cheek bevel lines -->
+        <path d="M103,202 L124,186 M217,202 L196,186" stroke="#B0BEC5" stroke-width="0.9" opacity="0.4"/>
+        <line x1="160" y1="64" x2="160" y2="122" stroke="#ECEFF1" stroke-width="1.4" opacity="0.62"/>
+
+        <!-- Subtle Brushed Metal Micro-Texture -->
+        <g clip-path="url(#faceClip)" stroke="#FFFFFF" opacity="0.06" stroke-width="0.8">
+          <line x1="88" y1="88" x2="232" y2="88"/><line x1="88" y1="106" x2="232" y2="106"/>
+          <line x1="88" y1="166" x2="232" y2="166"/><line x1="88" y1="184" x2="232" y2="184"/>
+          <line x1="88" y1="234" x2="232" y2="234"/>
         </g>
 
+        <!-- Heavy Armored V-Brow Plate -->
+        <path d="M98,108 L160,130 L222,108 L218,128 L160,146 L102,128 Z"
+              fill="#192328" stroke="#90A4AE" stroke-width="1.1"/>
+        <path d="M106,112 L160,132 L214,112" fill="none" stroke="#CFD8DC" stroke-width="0.9" opacity="0.5"/>
+
+        <!-- 3D Sculpted Nose Guard -->
+        <path d="M148,134 L172,134 L176,188 L160,196 L144,188 Z"
+              fill="url(#steelBase)" stroke="#1C262B" stroke-width="1.1"/>
+        <path d="M148,134 L160,134 L160,196 L144,188 Z" fill="url(#steelLight)" opacity="0.72"/>
+        <line x1="160" y1="136" x2="160" y2="192" stroke="#ECEFF1" stroke-width="1.2" opacity="0.65"/>
+
+        <!-- Deep Shadowed Eye Sockets + Light Spill -->
+        <polygon points="108,135 147,145 142,161 106,154" fill="#010704" stroke="#37474F" stroke-width="0.8"/>
+        <polygon points="212,135 173,145 178,161 214,154" fill="#010704" stroke="#37474F" stroke-width="0.8"/>
+        <ellipse cx="127" cy="158" rx="22" ry="12" fill="url(#eyeSpill)"/>
+        <ellipse cx="193" cy="158" rx="22" ry="12" fill="url(#eyeSpill)"/>
+
+        <!-- Razor-Sharp Glowing Emerald Eyes -->
+        <g filter="url(#eyeBlur)">
+          <polygon class="doom-eye" points="111,140 144,148 140,155 110,149" fill="#00E676"/>
+          <polygon class="doom-eye" points="118,144 139,149 138,152 117,147" fill="#ECFFF5"/>
+          <polygon class="doom-eye" points="209,140 176,148 180,155 210,149" fill="#00E676"/>
+          <polygon class="doom-eye" points="202,144 181,149 182,152 203,147" fill="#ECFFF5"/>
+        </g>
+
+        <!-- Sculpted 3D Respirator Muzzle Plate -->
+        <path d="M120,202 L200,202 L192,240 L160,254 L128,240 Z"
+              fill="#141E23" stroke="#A7BBC4" stroke-width="1.3"/>
+        <path d="M126,208 L194,208 L188,236 L160,248 L132,236 Z" fill="#030806"/>
+        <!-- Subtle green energy glow inside muzzle -->
+        <ellipse class="doom-eye" cx="160" cy="226" rx="28" ry="14" fill="url(#ventCore)"/>
+
+        <!-- Vertical Armored Grill Bars -->
+        <g fill="url(#steelBase)" stroke="#090F12" stroke-width="0.7">
+          <rect x="131" y="210" width="4.6" height="27" rx="1"/>
+          <rect x="140" y="209" width="4.8" height="31" rx="1"/>
+          <rect x="149" y="209" width="5" height="33" rx="1"/>
+          <rect x="157.5" y="209" width="5" height="34" rx="1"/>
+          <rect x="166" y="209" width="5" height="33" rx="1"/>
+          <rect x="175" y="209" width="4.8" height="31" rx="1"/>
+          <rect x="184" y="210" width="4.6" height="27" rx="1"/>
+        </g>
+        <!-- Subtle horizontal baffle bar -->
+        <rect x="128" y="224" width="64" height="2.4" fill="#1C262B" opacity="0.75"/>
+
+        <!-- Temple micro-slit accents -->
+        <path d="M101,170 L114,174 M219,170 L206,174" stroke="#00E676" stroke-width="1.4" opacity="0.55"/>
+
+        <!-- Specular Armor Rivets -->
+        <g>
+          <circle cx="119" cy="86" r="2.6" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/><circle cx="118.2" cy="85.2" r="0.9" fill="#FFFFFF"/>
+          <circle cx="201" cy="86" r="2.6" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/><circle cx="200.2" cy="85.2" r="0.9" fill="#FFFFFF"/>
+          <circle cx="104" cy="142" r="2.4" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/><circle cx="103.3" cy="141.3" r="0.8" fill="#FFFFFF"/>
+          <circle cx="216" cy="142" r="2.4" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/><circle cx="215.3" cy="141.3" r="0.8" fill="#FFFFFF"/>
+          <circle cx="122" cy="236" r="2.2" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/>
+          <circle cx="198" cy="236" r="2.2" fill="#37474F" stroke="#CFD8DC" stroke-width="0.8"/>
+        </g>
+
+        <!-- Sweeping Metallic Sheen -->
         <g clip-path="url(#faceClip)">
-          <rect class="sheen" x="80" y="60" width="44" height="200" fill="url(#sheenGrad)" transform="skewX(-22)"/>
+          <rect class="sheen" x="85" y="55" width="48" height="230" fill="url(#sheenGrad)" transform="skewX(-22)"/>
         </g>
       </svg>
     </div>
@@ -761,6 +878,19 @@ function frame(t) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Subtle mouse-tracking 3D tilt on the armored mask
+const maskSvg = document.getElementById("maskSvg");
+const stageEl = document.querySelector(".stage");
+stageEl.addEventListener("mousemove", e => {
+  const r = stageEl.getBoundingClientRect();
+  const nx = (e.clientX - r.left) / r.width - 0.5;
+  const ny = (e.clientY - r.top) / r.height - 0.5;
+  maskSvg.style.transform = `perspective(650px) rotateY(${nx * 14}deg) rotateX(${-ny * 10}deg)`;
+});
+stageEl.addEventListener("mouseleave", () => {
+  maskSvg.style.transform = "perspective(650px) rotateY(0deg) rotateX(0deg)";
+});
 </script>
 </body>
 </html>
