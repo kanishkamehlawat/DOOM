@@ -28,6 +28,10 @@ st.set_page_config(
 )
 if "view" not in st.session_state:
     st.session_state.view = "home"
+if "operator" not in st.session_state:
+    st.session_state.operator = "GUEST ANALYST"
+if "log" not in st.session_state:
+    st.session_state.log = []
 
 if st.session_state.view == "home":
     st.markdown(
@@ -37,12 +41,26 @@ if st.session_state.view == "home":
         header[data-testid="stHeader"] { background: transparent !important; }
         section[data-testid="stSidebar"] { display: none; }
         .block-container { padding-top: 0.6rem !important; padding-bottom: 1rem !important; max-width: 1380px !important; }
+        div[data-testid="stTextInput"] input {
+            background: #07050E !important;
+            color: #F5F3FF !important;
+            border: 1px solid rgba(196, 181, 253, 0.48) !important;
+            border-radius: 10px !important;
+            font-family: Consolas, 'Courier New', monospace !important;
+            font-size: 0.92rem !important;
+            padding: 0.72rem 1rem !important;
+            letter-spacing: 0.06em !important;
+        }
+        div[data-testid="stTextInput"] input:focus {
+            border-color: #34D399 !important;
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.35) !important;
+        }
         div.stButton > button[kind="primary"] {
             font-family: Consolas, 'Courier New', monospace !important;
-            font-size: 0.98rem !important;
+            font-size: 0.96rem !important;
             font-weight: 800 !important;
             letter-spacing: 0.14em !important;
-            padding: 0.85rem 1.8rem !important;
+            padding: 0.72rem 1.8rem !important;
             background: linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD) !important;
             color: #05030A !important;
             border: 1px solid #E9D5FF !important;
@@ -57,9 +75,20 @@ if st.session_state.view == "home":
         unsafe_allow_html=True,
     )
     render_home_screen(height=635)
-    _, mid, _ = st.columns([1.2, 1.5, 1.2])
-    with mid:
+    _, name_col, btn_col, _ = st.columns([0.8, 1.5, 1.3, 0.8])
+    with name_col:
+        entered_name = st.text_input(
+            "Operator Name",
+            value="" if st.session_state.operator == "GUEST ANALYST" else st.session_state.operator,
+            placeholder="Enter operator name (optional)",
+            label_visibility="collapsed",
+        )
+    with btn_col:
         if st.button("LAUNCH AN ATTACK", type="primary", use_container_width=True):
+            op = entered_name.strip().upper() or "GUEST ANALYST"
+            st.session_state.operator = op
+            ts = datetime.now().strftime("%H:%M:%S")
+            st.session_state.log.insert(0, f"[{ts}] ACCESS // Operator {op} entered Command Center.")
             st.session_state.view = "dashboard"
             st.rerun()
     st.stop()
@@ -391,7 +420,6 @@ if "attacked" not in st.session_state:
     st.session_state.kind = None
     st.session_state.action = None
     st.session_state.cut_edge = None
-    st.session_state.log = []
 
 def log_event(msg: str):
     st.session_state.log.insert(0, f"[{datetime.now().strftime('%H:%M:%S')}] {msg}")
@@ -423,6 +451,7 @@ with st.sidebar:
         st.image(LOGO_PATH, width=105)
     st.markdown("### 🛡 COMMAND DECK")
     st.caption("DOOM // BACHALE • SIMULATED TRAFFIC")
+    st.caption(f"OPERATOR: `{st.session_state.operator}`")
     st.divider()
 
     st.selectbox("TARGET DEVICE", DEVICES, key="target")
@@ -659,7 +688,8 @@ with left:
 with right:
     st.markdown("### 🧾 INCIDENT BLACKBOX")
     if st.session_state.log:
-        report = "\n".join(st.session_state.log)
+        header = f"DOOM - BACHALE // INCIDENT REPORT\nOPERATOR: {st.session_state.operator}\n" + ("-" * 42) + "\n"
+        report = header + "\n".join(st.session_state.log)
         st.code(report, language="text")
         st.download_button(
             "⬇ EXPORT INCIDENT LOG",
