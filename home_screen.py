@@ -219,12 +219,14 @@ _HOME_HTML = """
   /* Full Glowing Ace Card — NO CIRCLE, NO RINGS */
   .ace-wrap {
     position: absolute;
-    left: 50%; top: 55%;
+    left: 50%; top: 56%;
     transform: translate(-50%, -50%);
-    width: 286px; height: 378px;
+    width: 340px; height: 455px;
     z-index: 6;
     display: flex; align-items: center; justify-content: center;
     animation: aceFloat 4.2s ease-in-out infinite;
+    mix-blend-mode: screen;
+    pointer-events: none;
   }
   @keyframes aceFloat {
     0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
@@ -250,42 +252,24 @@ _HOME_HTML = """
   .ace-card {
     position: relative; z-index: 1;
     width: 100%; height: 100%;
-    border-radius: 18px;
-    overflow: hidden;
-    background: #040806;
-    box-shadow:
-      0 0 28px rgba(0, 230, 118, 0.38),
-      0 0 58px rgba(139, 92, 246, 0.34),
-      0 18px 42px rgba(0, 0, 0, 0.78);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+    box-shadow: none;
+    filter: drop-shadow(0 0 22px rgba(0, 230, 118, 0.25)) drop-shadow(0 0 38px rgba(167, 139, 250, 0.28));
+    transition: transform 0.25s ease, filter 0.25s ease;
   }
   .ace-card.flash {
-    box-shadow:
-      0 0 46px rgba(0, 230, 118, 0.85),
-      0 0 84px rgba(167, 139, 250, 0.72),
-      0 18px 42px rgba(0, 0, 0, 0.85);
+    filter: drop-shadow(0 0 38px rgba(0, 230, 118, 0.85)) drop-shadow(0 0 68px rgba(167, 139, 250, 0.78)) brightness(1.18);
   }
   .ace-card img {
     width: 100%; height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     object-position: center center;
     display: block;
   }
-  /* Glossy light-glint sweep across the Ace card */
-  .ace-shine {
-    position: absolute; inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 28%,
-      rgba(255, 255, 255, 0.08) 44%,
-      rgba(185, 246, 202, 0.28) 50%,
-      rgba(196, 181, 253, 0.16) 55%,
-      transparent 68%
-    );
-    transform: translateX(-140%);
-    animation: shineSweep 4.6s ease-in-out infinite;
-  }
+  /* Subtle floating sheen disabled on transparent blend so zero box outline shows */
+  .ace-shine { display: none; }
   @keyframes shineSweep {
     0%   { transform: translateX(-140%); }
     42%  { transform: translateX(140%); }
