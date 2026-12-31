@@ -1,3 +1,4 @@
+import base64
 import math
 import os
 import random
@@ -21,7 +22,19 @@ def find_logo():
             return path
     return None
 
+def load_doom_header_logo_uri():
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    for rel in ("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp"):
+        full = os.path.join(base_dir, rel)
+        if os.path.exists(full):
+            ext = os.path.splitext(full)[1].lower().lstrip(".")
+            mime = "jpeg" if ext in ("jpg", "jpeg") else ext
+            with open(full, "rb") as f:
+                return f"data:image/{mime};base64,{base64.b64encode(f.read()).decode('ascii')}"
+    return ""
+
 LOGO_PATH = find_logo()
+DOOM_HEADER_URI = load_doom_header_logo_uri()
 
 st.set_page_config(
     page_title="DOOM",
@@ -119,19 +132,17 @@ st.markdown(
         color: #F5F3FF !important;
     }
 
-    /* Flame-shaped DOOM bubble + BACHALO header */
+    /* Studio DOOM flame emblem + BACHALO header */
     .flame-header {
-        display: flex; align-items: center; gap: 14px;
-        margin-top: -6px;
+        display: flex; align-items: center; gap: 10px;
+        margin-top: -10px;
     }
-    .flame-svg {
-        width: 142px; height: 90px; flex-shrink: 0;
-        filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.42)) drop-shadow(0 0 28px rgba(167, 139, 250, 0.38));
-        animation: flameFlicker 2.8s ease-in-out infinite;
-    }
-    @keyframes flameFlicker {
-        0%, 100% { transform: scale(1) translateY(0px); }
-        50%      { transform: scale(1.03) translateY(-2px); }
+    .doom-logo-img {
+        height: 92px; width: auto;
+        display: block;
+        mix-blend-mode: lighten;
+        filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.25));
+        margin-left: -18px;
     }
     .bachalo-text {
         font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
@@ -139,14 +150,15 @@ st.markdown(
         color: #F5F3FF;
         text-shadow: 0 0 20px rgba(196, 181, 253, 0.55);
         line-height: 1;
+        margin-left: -14px;
     }
     .sim-pill {
-        display: inline-block; margin-top: 6px;
-        font-family: Consolas, monospace; font-size: 0.70rem;
+        display: inline-block; margin-left: 4px;
+        font-family: Consolas, monospace; font-size: 0.68rem;
         letter-spacing: 0.12em; color: #34D399;
         background: rgba(52, 211, 153, 0.08);
         border: 1px solid rgba(52, 211, 153, 0.35);
-        padding: 3px 9px; border-radius: 999px;
+        padding: 4px 10px; border-radius: 999px;
     }
 
     /* 3-step guide strip */
@@ -538,35 +550,17 @@ else:
 
 h1, h2 = st.columns([8.5, 3.0])
 with h1:
+    doom_badge_html = (
+        f"<img class='doom-logo-img' src='{DOOM_HEADER_URI}' alt='DOOM' />"
+        if DOOM_HEADER_URI
+        else "<span class='bachalo-text' style='margin-left:0;color:#34D399;'>DOOM</span>"
+    )
     st.markdown(
-        """
+        f"""
         <div class='flame-header'>
-          <svg class='flame-svg' viewBox='0 0 180 112'>
-            <defs>
-              <linearGradient id='doomFireFill' x1='15%' y1='100%' x2='85%' y2='0%'>
-                <stop offset='0%' stop-color='#1B1230'/>
-                <stop offset='38%' stop-color='#7C3AED'/>
-                <stop offset='68%' stop-color='#A78BFA'/>
-                <stop offset='100%' stop-color='#34D399'/>
-              </linearGradient>
-              <linearGradient id='doomFireStroke' x1='0%' y1='100%' x2='100%' y2='0%'>
-                <stop offset='0%' stop-color='#C4B5FD'/>
-                <stop offset='65%' stop-color='#A78BFA'/>
-                <stop offset='100%' stop-color='#34D399'/>
-              </linearGradient>
-            </defs>
-            <path d='M90,6 C100,24 114,20 119,35 C128,28 138,40 135,54 C150,52 162,65 157,80 C152,98 128,104 90,104 C52,104 28,98 23,80 C18,65 30,52 45,54 C42,40 52,28 61,35 C66,20 80,24 90,6 Z'
-                  fill='url(#doomFireFill)' stroke='url(#doomFireStroke)' stroke-width='2.6'/>
-            <path d='M90,20 C96,32 106,30 110,41 C116,36 123,45 121,55 C132,54 141,63 137,75 C133,89 116,94 90,94 C64,94 47,89 43,75 C39,63 48,54 59,55 C57,45 64,36 70,41 C74,30 84,32 90,20 Z'
-                  fill='rgba(5,3,10,0.62)'/>
-            <text x='90' y='73' text-anchor='middle' fill='#F5F3FF'
-                  font-family='Bahnschrift, Segoe UI, sans-serif'
-                  font-size='28' font-weight='900' letter-spacing='3'>DOOM</text>
-          </svg>
-          <div>
-            <div class='bachalo-text'>BACHALO</div>
-            <span class='sim-pill'>SIMULATED TRAFFIC</span>
-          </div>
+          {doom_badge_html}
+          <div class='bachalo-text'>BACHALO</div>
+          <span class='sim-pill'>SIMULATED TRAFFIC</span>
         </div>
         """,
         unsafe_allow_html=True,
