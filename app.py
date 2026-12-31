@@ -16,15 +16,9 @@ from home_screen import render_home_screen
 # ------------------------------------------------------------------
 # Auto-detect custom logo (PNG / JPG / WEBP)
 # ------------------------------------------------------------------
-def find_logo():
-    for path in ("assets/logo.png", "assets/logo.jpg", "assets/logo.jpeg", "assets/logo.webp"):
-        if os.path.exists(path):
-            return path
-    return None
-
-def load_doom_header_logo_uri():
+def load_asset_uri(*rels):
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    for rel in ("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp"):
+    for rel in rels:
         full = os.path.join(base_dir, rel)
         if os.path.exists(full):
             ext = os.path.splitext(full)[1].lower().lstrip(".")
@@ -33,12 +27,14 @@ def load_doom_header_logo_uri():
                 return f"data:image/{mime};base64,{base64.b64encode(f.read()).decode('ascii')}"
     return ""
 
-LOGO_PATH = find_logo()
-DOOM_HEADER_URI = load_doom_header_logo_uri()
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SIDEBAR_ICON_PATH = os.path.join(_BASE_DIR, "assets", "sidebar_emblem.jpg")
+DOOM_HEADER_URI = load_asset_uri("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp")
+SIDEBAR_EMBLEM_URI = load_asset_uri("assets/sidebar_emblem.jpg", "assets/sidebar_emblem.png", "assets/sidebar_emblem.webp")
 
 st.set_page_config(
     page_title="DOOM",
-    page_icon=LOGO_PATH if LOGO_PATH else "☣️",
+    page_icon=SIDEBAR_ICON_PATH if os.path.exists(SIDEBAR_ICON_PATH) else "⏱",
     layout="wide",
 )
 if "view" not in st.session_state:
@@ -122,9 +118,60 @@ st.markdown(
         background: transparent !important;
     }
     section[data-testid="stSidebar"] {
-        background: #06040C;
-        border-right: 1px solid rgba(196, 181, 253, 0.22);
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.7);
+        background: #000000 !important;
+        border-right: 1px solid rgba(196, 181, 253, 0.25);
+        box-shadow: 4px 0 28px rgba(0, 0, 0, 0.85);
+    }
+    section[data-testid="stSidebar"] .block-container,
+    section[data-testid="stSidebar"] > div:first-child {
+        padding-top: 1.2rem !important;
+    }
+    .sb-emblem-wrap {
+        display: flex; flex-direction: column; align-items: center;
+        margin-bottom: 10px;
+    }
+    .sb-emblem-img {
+        width: 152px; height: 152px; object-fit: contain;
+        mix-blend-mode: lighten;
+        display: block;
+    }
+    .sb-heading {
+        font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
+        font-size: 1.05rem; font-weight: 800; letter-spacing: 0.18em;
+        color: #F5F3FF; text-align: center;
+        margin: -6px 0 8px 0;
+    }
+    .sb-operator {
+        width: 100%;
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        font-family: Consolas, monospace; font-size: 0.72rem; letter-spacing: 0.10em;
+        color: #DDD6FE;
+        background: #090612;
+        border: 1px solid rgba(196, 181, 253, 0.34);
+        border-radius: 8px; padding: 6px 10px;
+    }
+    .sb-dot {
+        width: 7px; height: 7px; border-radius: 50%; background: #34D399;
+        box-shadow: 0 0 8px #34D399; display: inline-block;
+    }
+    .sb-mode {
+        font-family: Consolas, monospace; font-size: 0.72rem; letter-spacing: 0.10em;
+        color: #34D399; text-align: center;
+        background: rgba(52, 211, 153, 0.08);
+        border: 1px solid rgba(52, 211, 153, 0.32);
+        border-radius: 6px; padding: 5px 8px; margin-top: 2px;
+    }
+    section[data-testid="stSidebar"] label p {
+        font-family: Consolas, 'Courier New', monospace !important;
+        font-size: 0.72rem !important; font-weight: 700 !important;
+        letter-spacing: 0.10em !important;
+        color: #C4B5FD !important;
+    }
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
+        background: #090612 !important;
+        border: 1px solid rgba(196, 181, 253, 0.36) !important;
+        border-radius: 8px !important;
+        color: #F5F3FF !important;
     }
     h1, h2, h3 {
         font-family: 'Bahnschrift', 'Segoe UI', sans-serif !important;
@@ -481,10 +528,20 @@ def reset_all():
 # 6. Sidebar Command Deck
 # ------------------------------------------------------------------
 with st.sidebar:
-    if LOGO_PATH:
-        st.image(LOGO_PATH, width=105)
-    st.markdown("### CONTROLS")
-    st.caption(f"OPERATOR: `{st.session_state.operator}`")
+    emblem_html = (
+        f"<img class='sb-emblem-img' src='{SIDEBAR_EMBLEM_URI}' alt='Doomsday Clock' />"
+        if SIDEBAR_EMBLEM_URI else ""
+    )
+    st.markdown(
+        f"""
+        <div class='sb-emblem-wrap'>
+          {emblem_html}
+          <div class='sb-heading'>COMMAND DECK</div>
+          <div class='sb-operator'><span class='sb-dot'></span> {st.session_state.operator}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     st.divider()
 
     st.selectbox("TARGET DEVICE", DEVICES, key="target")
@@ -497,8 +554,8 @@ with st.sidebar:
     st.divider()
     delay_sec = st.slider("WHAT IF WE RESPOND LATE?", 0, 45, 0, step=15, help="Simulated seconds before responding.")
     sec_priority = st.slider("PRIORITY: UPTIME ↔ SECURITY", 0.0, 1.0, 0.7, step=0.1)
-    mode_lbl = "Security-first" if sec_priority >= 0.6 else "Balanced" if sec_priority >= 0.4 else "Uptime-first"
-    st.caption(mode_lbl)
+    mode_lbl = "SECURITY-FIRST" if sec_priority >= 0.6 else "BALANCED" if sec_priority >= 0.4 else "UPTIME-FIRST"
+    st.markdown(f"<div class='sb-mode'>MODE: {mode_lbl}</div>", unsafe_allow_html=True)
     st.divider()
     if st.button("← HOME SCREEN", use_container_width=True):
         st.session_state.view = "home"
