@@ -10,8 +10,12 @@ _IMAGE_CANDIDATES = (
 )
 
 
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
 def _load_center_image_data_uri() -> str:
-    for path in _IMAGE_CANDIDATES:
+    for rel_path in _IMAGE_CANDIDATES:
+        path = os.path.join(_BASE_DIR, rel_path)
         if os.path.exists(path):
             ext = os.path.splitext(path)[1].lower().lstrip(".")
             mime = "jpeg" if ext in ("jpg", "jpeg") else ext
@@ -513,18 +517,17 @@ function buildStems() {
   stemPaths = [];
   stemDots = [];
 
-  const sRect = scene.getBoundingClientRect();
-  const hRect = centerHub.getBoundingClientRect();
-  const cx = (hRect.left - sRect.left) + hRect.width / 2;
-  const cy = (hRect.top - sRect.top) + hRect.height / 2;
-  const ringR = 134;
+  const sw = scene.clientWidth || 1100;
+  const sh = scene.clientHeight || 576;
+  const cx = centerHub.offsetLeft;
+  const cy = centerHub.offsetTop;
+  const ringR = (centerHub.offsetWidth / 2) + 2;
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  nodes.forEach((node, idx) => {
-    const nRect = node.getBoundingClientRect();
+  nodes.forEach((node) => {
     const isLeft = node.classList.contains("left");
-    const ex = isLeft ? (nRect.right - sRect.left) : (nRect.left - sRect.left);
-    const ey = (nRect.top - sRect.top) + nRect.height / 2;
+    const ex = isLeft ? (node.offsetLeft + node.offsetWidth) : node.offsetLeft;
+    const ey = node.offsetTop + (node.offsetHeight / 2);
 
     const ang = Math.atan2(ey - cy, ex - cx);
     const sx = cx + Math.cos(ang) * ringR;
