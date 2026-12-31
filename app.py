@@ -132,25 +132,26 @@ st.markdown(
         color: #F5F3FF !important;
     }
 
-    /* Studio DOOM flame emblem header (main focus, no BACHALO) */
+    /* Floating no-box DOOM flame wordmark + SIMULATED TRAFFIC stacked below */
     .flame-header {
-        display: flex; align-items: center; gap: 14px;
-        margin-top: -16px; margin-bottom: -4px;
+        display: flex; flex-direction: column; align-items: flex-start;
+        gap: 0px; margin-top: -22px; margin-bottom: 12px;
     }
     .doom-logo-img {
-        height: 126px; width: auto;
+        height: 132px; width: auto;
         display: block;
         mix-blend-mode: lighten;
-        filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.36)) drop-shadow(0 0 12px rgba(52, 211, 153, 0.22));
-        margin-left: -26px;
+        margin-left: -36px;
+        margin-bottom: -18px;
+        pointer-events: none;
     }
     .sim-pill {
-        display: inline-block; margin-left: -18px; margin-top: 14px;
-        font-family: Consolas, monospace; font-size: 0.70rem;
-        letter-spacing: 0.12em; color: #34D399;
+        display: inline-block; margin-left: 2px;
+        font-family: Consolas, monospace; font-size: 0.68rem;
+        letter-spacing: 0.14em; color: #34D399;
         background: rgba(52, 211, 153, 0.08);
         border: 1px solid rgba(52, 211, 153, 0.35);
-        padding: 4px 10px; border-radius: 999px;
+        padding: 3px 10px; border-radius: 999px;
     }
 
     /* 3-step guide strip */
@@ -182,7 +183,7 @@ st.markdown(
         padding: 11px 16px; border-radius: 10px;
         text-align: center; letter-spacing: 0.1em;
         border: 1px solid; text-transform: uppercase;
-        margin-top: 18px;
+        margin-top: 38px;
     }
     .defcon-safe  { background: rgba(52,211,153,0.10); color: #34D399; border-color: rgba(52,211,153,0.5); box-shadow: 0 0 14px rgba(52,211,153,0.16); }
     .defcon-alert { background: rgba(255,42,75,0.16); color: #FF4D6A; border-color: rgba(255,42,75,0.82); animation: doomPulse 1.3s ease-in-out infinite; }
