@@ -132,29 +132,21 @@ st.markdown(
         color: #F5F3FF !important;
     }
 
-    /* Studio DOOM flame emblem + BACHALO header */
+    /* Studio DOOM flame emblem header (main focus, no BACHALO) */
     .flame-header {
-        display: flex; align-items: center; gap: 10px;
-        margin-top: -10px;
+        display: flex; align-items: center; gap: 14px;
+        margin-top: -16px; margin-bottom: -4px;
     }
     .doom-logo-img {
-        height: 92px; width: auto;
+        height: 126px; width: auto;
         display: block;
         mix-blend-mode: lighten;
-        filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.25));
-        margin-left: -18px;
-    }
-    .bachalo-text {
-        font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
-        font-size: 2.35rem; font-weight: 900; letter-spacing: 0.14em;
-        color: #F5F3FF;
-        text-shadow: 0 0 20px rgba(196, 181, 253, 0.55);
-        line-height: 1;
-        margin-left: -14px;
+        filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.36)) drop-shadow(0 0 12px rgba(52, 211, 153, 0.22));
+        margin-left: -26px;
     }
     .sim-pill {
-        display: inline-block; margin-left: 4px;
-        font-family: Consolas, monospace; font-size: 0.68rem;
+        display: inline-block; margin-left: -18px; margin-top: 14px;
+        font-family: Consolas, monospace; font-size: 0.70rem;
         letter-spacing: 0.12em; color: #34D399;
         background: rgba(52, 211, 153, 0.08);
         border: 1px solid rgba(52, 211, 153, 0.35);
@@ -553,13 +545,12 @@ with h1:
     doom_badge_html = (
         f"<img class='doom-logo-img' src='{DOOM_HEADER_URI}' alt='DOOM' />"
         if DOOM_HEADER_URI
-        else "<span class='bachalo-text' style='margin-left:0;color:#34D399;'>DOOM</span>"
+        else "<span style='font-size:2.8rem;font-weight:900;letter-spacing:0.14em;color:#F5F3FF;'>DOOM</span>"
     )
     st.markdown(
         f"""
         <div class='flame-header'>
           {doom_badge_html}
-          <div class='bachalo-text'>BACHALO</div>
           <span class='sim-pill'>SIMULATED TRAFFIC</span>
         </div>
         """,
