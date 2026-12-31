@@ -5,6 +5,8 @@ from datetime import datetime
 import networkx as nx
 import streamlit as st
 import importlib
+import radar_canvas
+importlib.reload(radar_canvas)
 from radar_canvas import render_doomsday_radar
 import home_screen
 importlib.reload(home_screen)
@@ -99,37 +101,71 @@ if st.session_state.view == "home":
 st.markdown(
     """
     <style>
+    /* Unified Ace-Card Theme: Pure Black + Lavender-Violet + Emerald (Red ONLY for danger) */
     .stApp {
-        background:
-            radial-gradient(circle at 18% 12%, rgba(0, 230, 118, 0.09), transparent 36%),
-            radial-gradient(circle at 86% 18%, rgba(0, 230, 118, 0.05), transparent 32%),
-            linear-gradient(180deg, #050A07 0%, #07110C 55%, #040806 100%);
+        background: #000000 !important;
+    }
+    header[data-testid="stHeader"] {
+        background: transparent !important;
     }
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #060E09 0%, #0A1710 100%);
-        border-right: 1px solid rgba(0, 230, 118, 0.25);
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.55);
+        background: #06040C;
+        border-right: 1px solid rgba(196, 181, 253, 0.22);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.7);
     }
-    h1, h2, h3, .doom-title {
+    h1, h2, h3 {
         font-family: 'Bahnschrift', 'Segoe UI', sans-serif !important;
-        letter-spacing: 0.06em !important;
+        letter-spacing: 0.05em !important;
+        color: #F5F3FF !important;
     }
-    .doom-title {
-        font-size: 2.25rem;
-        font-weight: 800;
-        margin: 0;
-        color: #E6F4EC;
-        text-shadow: 0 0 20px rgba(0, 230, 118, 0.45);
-        line-height: 1.1;
+
+    /* Flame-shaped DOOM bubble + BACHALO header */
+    .flame-header {
+        display: flex; align-items: center; gap: 14px;
+        margin-top: -6px;
     }
-    .doom-accent { color: #00E676; }
-    .doom-sub {
-        font-family: Consolas, 'Courier New', monospace;
-        font-size: 0.78rem;
-        color: #7FA893;
-        margin-top: 5px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+    .flame-svg {
+        width: 142px; height: 90px; flex-shrink: 0;
+        filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.42)) drop-shadow(0 0 28px rgba(167, 139, 250, 0.38));
+        animation: flameFlicker 2.8s ease-in-out infinite;
+    }
+    @keyframes flameFlicker {
+        0%, 100% { transform: scale(1) translateY(0px); }
+        50%      { transform: scale(1.03) translateY(-2px); }
+    }
+    .bachalo-text {
+        font-family: 'Bahnschrift', 'Segoe UI', sans-serif;
+        font-size: 2.35rem; font-weight: 900; letter-spacing: 0.14em;
+        color: #F5F3FF;
+        text-shadow: 0 0 20px rgba(196, 181, 253, 0.55);
+        line-height: 1;
+    }
+    .sim-pill {
+        display: inline-block; margin-top: 6px;
+        font-family: Consolas, monospace; font-size: 0.70rem;
+        letter-spacing: 0.12em; color: #34D399;
+        background: rgba(52, 211, 153, 0.08);
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        padding: 3px 9px; border-radius: 999px;
+    }
+
+    /* 3-step guide strip */
+    .steps-bar { display: flex; gap: 10px; margin: 4px 0 14px 0; }
+    .step-pill {
+        flex: 1; text-align: center; padding: 8px 10px; border-radius: 8px;
+        font-family: Consolas, monospace; font-size: 0.75rem; letter-spacing: 0.06em;
+        background: #08060F; color: #7C739C;
+        border: 1px solid rgba(196, 181, 253, 0.18);
+    }
+    .step-on {
+        color: #F5F3FF; font-weight: 700;
+        border-color: #C4B5FD;
+        background: linear-gradient(90deg, rgba(52,211,153,0.12), rgba(167,139,250,0.18));
+        box-shadow: 0 0 16px rgba(167, 139, 250, 0.25);
+    }
+    .step-done {
+        color: #34D399; border-color: rgba(52, 211, 153, 0.45);
+        background: rgba(52, 211, 153, 0.08);
     }
 
     @keyframes doomPulse {
@@ -138,44 +174,40 @@ st.markdown(
     }
     .defcon-pill {
         font-family: Consolas, 'Courier New', monospace;
-        font-size: 0.82rem;
-        font-weight: 700;
-        padding: 11px 16px;
-        border-radius: 8px;
-        text-align: center;
-        letter-spacing: 0.1em;
-        border: 1px solid;
-        text-transform: uppercase;
+        font-size: 0.80rem; font-weight: 700;
+        padding: 11px 16px; border-radius: 10px;
+        text-align: center; letter-spacing: 0.1em;
+        border: 1px solid; text-transform: uppercase;
+        margin-top: 18px;
     }
-    .defcon-safe  { background: rgba(0,230,118,0.10); color: #00E676; border-color: rgba(0,230,118,0.5); box-shadow: 0 0 16px rgba(0,230,118,0.18); }
-    .defcon-alert { background: rgba(255,42,75,0.16); color: #FF4D6A; border-color: rgba(255,42,75,0.8); animation: doomPulse 1.3s ease-in-out infinite; }
+    .defcon-safe  { background: rgba(52,211,153,0.10); color: #34D399; border-color: rgba(52,211,153,0.5); box-shadow: 0 0 14px rgba(52,211,153,0.16); }
+    .defcon-alert { background: rgba(255,42,75,0.16); color: #FF4D6A; border-color: rgba(255,42,75,0.82); animation: doomPulse 1.3s ease-in-out infinite; }
     .defcon-decoy { background: rgba(0,229,255,0.12); color: #00E5FF; border-color: rgba(0,229,255,0.6); box-shadow: 0 0 18px rgba(0,229,255,0.25); }
-    .defcon-warn  { background: rgba(245,158,11,0.14); color: #FBBF24; border-color: rgba(245,158,11,0.6); box-shadow: 0 0 18px rgba(245,158,11,0.22); }
+    .defcon-warn  { background: rgba(245,158,11,0.14); color: #FBBF24; border-color: rgba(245,158,11,0.6); }
 
     div[data-testid="stMetric"] {
-        background: rgba(11, 21, 16, 0.85);
-        border: 1px solid rgba(0, 230, 118, 0.22);
-        border-left: 3px solid #00E676;
-        border-radius: 10px;
+        background: #07050D;
+        border: 1px solid rgba(196, 181, 253, 0.28);
+        border-top: 2px solid #C4B5FD;
+        border-radius: 12px;
         padding: 12px 16px;
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65);
     }
     div[data-testid="stMetric"] label {
         font-family: Consolas, 'Courier New', monospace !important;
         font-size: 0.72rem !important;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #7FA893 !important;
+        color: #A69AC9 !important;
     }
 
-    /* Kill-Chain bar */
-    .killchain { display: flex; gap: 8px; margin: 10px 0 10px 0; }
+    /* Compact Kill-Chain bar */
+    .killchain { display: flex; gap: 8px; margin: 12px 0 8px 0; }
     .kc-step {
-        flex: 1; text-align: center; padding: 7px 6px; border-radius: 6px;
-        font-family: Consolas, 'Courier New', monospace; font-size: 0.72rem;
-        border: 1px solid rgba(127, 168, 147, 0.25);
-        color: #5C7C6B; background: rgba(11, 21, 16, 0.72);
-        letter-spacing: 0.06em;
+        flex: 1; text-align: center; padding: 6px 6px; border-radius: 6px;
+        font-family: Consolas, 'Courier New', monospace; font-size: 0.70rem;
+        border: 1px solid rgba(196, 181, 253, 0.20);
+        color: #6B6287; background: #07050D; letter-spacing: 0.06em;
     }
     .kc-active {
         border-color: #FF2A4B; color: #FF4D6A; font-weight: 700;
@@ -183,54 +215,51 @@ st.markdown(
         box-shadow: 0 0 12px rgba(255, 42, 75, 0.28);
     }
     .kc-safe {
-        border-color: #00E676; color: #00E676; font-weight: 700;
-        background: rgba(0, 230, 118, 0.10);
+        border-color: #34D399; color: #34D399; font-weight: 700;
+        background: rgba(52, 211, 153, 0.10);
     }
 
-    /* Multiverse Timeline Cards */
+    /* 4 Response Cards matching Ace card theme */
     .timeline-card {
-        background: rgba(10, 20, 15, 0.9);
-        border: 1px solid rgba(127, 168, 147, 0.25);
+        background: linear-gradient(160deg, #0B0814, #040308);
+        border: 1px solid rgba(196, 181, 253, 0.30);
+        border-top: 2px solid #A78BFA;
         border-radius: 12px; padding: 14px; margin-bottom: 8px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
     .timeline-rec {
-        border: 1.5px solid #00E676;
-        background: linear-gradient(180deg, rgba(0, 230, 118, 0.11), rgba(10, 20, 15, 0.95));
-        box-shadow: 0 0 22px rgba(0, 230, 118, 0.24);
+        border: 1.5px solid #34D399;
+        border-top: 2.5px solid #34D399;
+        background: linear-gradient(180deg, rgba(52, 211, 153, 0.12), #05040A);
+        box-shadow: 0 0 22px rgba(52, 211, 153, 0.24);
     }
-    .tc-title { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-size: 0.92rem; font-weight: 700; color: #E6F4EC; margin-bottom: 4px; }
-    .tc-badge { display: inline-block; font-family: Consolas, monospace; font-size: 0.66rem; font-weight: 700; color: #050A07; background: #00E676; padding: 2px 7px; border-radius: 4px; margin-bottom: 8px; }
-    .tc-badge-muted { display: inline-block; font-family: Consolas, monospace; font-size: 0.66rem; color: #7FA893; border: 1px solid rgba(127, 168, 147, 0.35); padding: 1px 6px; border-radius: 4px; margin-bottom: 8px; }
+    .tc-title { font-family: 'Bahnschrift', 'Segoe UI', sans-serif; font-size: 1rem; font-weight: 800; color: #F5F3FF; margin-bottom: 4px; }
+    .tc-badge { display: inline-block; font-family: Consolas, monospace; font-size: 0.65rem; font-weight: 700; color: #041009; background: #34D399; padding: 2px 7px; border-radius: 4px; margin-bottom: 8px; }
+    .tc-badge-muted { display: inline-block; font-family: Consolas, monospace; font-size: 0.65rem; color: #9F94C4; border: 1px solid rgba(196, 181, 253, 0.32); padding: 1px 6px; border-radius: 4px; margin-bottom: 8px; }
     .tc-score { font-family: Consolas, monospace; font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
-    .tc-meta { font-family: Consolas, monospace; font-size: 0.72rem; color: #B4CEBF; margin-top: 6px; line-height: 1.45; }
+    .tc-meta { font-family: Consolas, monospace; font-size: 0.72rem; color: #C2B8DF; margin-top: 5px; line-height: 1.45; }
     .risk-bar-bg { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.08); margin: 3px 0 6px 0; overflow: hidden; }
     .risk-bar-fill { height: 100%; border-radius: 99px; }
-    .tc-note { font-size: 0.77rem; color: #84A694; margin-top: 6px; min-height: 36px; }
+    .tc-note { font-size: 0.76rem; color: #9F94C4; margin-top: 6px; min-height: 34px; }
 
     div.stButton > button {
         font-family: Consolas, 'Courier New', monospace !important;
-        font-size: 0.78rem !important;
-        letter-spacing: 0.06em !important;
+        font-size: 0.78rem !important; letter-spacing: 0.06em !important;
         border-radius: 8px !important;
-        border: 1px solid rgba(0, 230, 118, 0.35) !important;
+        border: 1px solid rgba(196, 181, 253, 0.38) !important;
+        background: #0B0814 !important; color: #F5F3FF !important;
+    }
+    div.stButton > button:hover {
+        border-color: #C4B5FD !important;
+        box-shadow: 0 0 14px rgba(167, 139, 250, 0.35) !important;
     }
     div.stButton > button[kind="primary"] {
-        background: linear-gradient(90deg, #00C853, #00E676) !important;
-        color: #041009 !important;
-        font-weight: 700 !important;
+        background: linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD) !important;
+        color: #05030A !important; font-weight: 800 !important;
         border: none !important;
-        box-shadow: 0 0 16px rgba(0, 230, 118, 0.32) !important;
+        box-shadow: 0 0 18px rgba(167, 139, 250, 0.38) !important;
     }
-    .legend-bar {
-        font-family: Consolas, 'Courier New', monospace;
-        font-size: 0.72rem; color: #7FA893;
-        background: rgba(11, 21, 16, 0.72);
-        border: 1px solid rgba(0, 230, 118, 0.16);
-        border-radius: 8px; padding: 7px 12px;
-        text-align: center; letter-spacing: 0.04em;
-    }
-    hr { border-color: rgba(0, 230, 118, 0.18) !important; }
+    hr { border-color: rgba(196, 181, 253, 0.16) !important; margin: 0.8rem 0 !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -449,8 +478,7 @@ def reset_all():
 with st.sidebar:
     if LOGO_PATH:
         st.image(LOGO_PATH, width=105)
-    st.markdown("### 🛡 COMMAND DECK")
-    st.caption("DOOM // BACHALE • SIMULATED TRAFFIC")
+    st.markdown("### CONTROLS")
     st.caption(f"OPERATOR: `{st.session_state.operator}`")
     st.divider()
 
@@ -462,11 +490,10 @@ with st.sidebar:
     c2.button("RESET", on_click=reset_all, use_container_width=True)
 
     st.divider()
-    st.markdown("### ⏱ WHAT-IF CONTROLS")
-    delay_sec = st.slider("WHAT IF WE RESPOND LATE?", 0, 45, 0, step=15, help="Simulated delay (seconds) before responding.")
-    sec_priority = st.slider("UPTIME ↔ SECURITY BIAS", 0.0, 1.0, 0.7, step=0.1)
-    mode_lbl = "SECURITY-FIRST" if sec_priority >= 0.6 else "BALANCED" if sec_priority >= 0.4 else "UPTIME-FIRST"
-    st.caption(f"ACTIVE DOCTRINE: `{mode_lbl}`")
+    delay_sec = st.slider("WHAT IF WE RESPOND LATE?", 0, 45, 0, step=15, help="Simulated seconds before responding.")
+    sec_priority = st.slider("PRIORITY: UPTIME ↔ SECURITY", 0.0, 1.0, 0.7, step=0.1)
+    mode_lbl = "Security-first" if sec_priority >= 0.6 else "Balanced" if sec_priority >= 0.4 else "Uptime-first"
+    st.caption(mode_lbl)
     st.divider()
     if st.button("← HOME SCREEN", use_container_width=True):
         st.session_state.view = "home"
@@ -496,37 +523,71 @@ next_wave = (nodes_within_hops(G, attacked, hops + 1) - exposed_now) if detected
 offline_now = set(offline_if_isolated(attacked)) if (attacked and action == "isolate") else set()
 
 # ------------------------------------------------------------------
-# 8. Header Bar + Pulsing DEFCON Pill
+# 8. Header Bar: DOOM inside Ace-Card Flame Bubble + BACHALO
 # ------------------------------------------------------------------
 if action == "isolate":
-    defcon_text, defcon_cls = "CONTAINED // ISOLATED", "defcon-safe"
+    defcon_text, defcon_cls = "CONTAINED", "defcon-safe"
 elif action == "honeypot":
-    defcon_text, defcon_cls = "DECOY ACTIVE // TRAPPED", "defcon-decoy"
+    defcon_text, defcon_cls = "DECOY ACTIVE", "defcon-decoy"
 elif action == "ratelimit":
-    defcon_text, defcon_cls = "DEFCON 2 // LINK CUT", "defcon-warn"
+    defcon_text, defcon_cls = "LINK BLOCKED", "defcon-warn"
 elif detected:
-    defcon_text, defcon_cls = "DEFCON 1 // BREACH", "defcon-alert"
+    defcon_text, defcon_cls = "ATTACK DETECTED", "defcon-alert"
 else:
-    defcon_text, defcon_cls = "DEFCON 4 // NOMINAL", "defcon-safe"
+    defcon_text, defcon_cls = "SYSTEM CLEAR", "defcon-safe"
 
-h1, h2, h3 = st.columns([0.85, 7.6, 3.0])
+h1, h2 = st.columns([8.5, 3.0])
 with h1:
-    if LOGO_PATH:
-        st.image(LOGO_PATH, width=72)
-    else:
-        st.markdown("<div style='font-size:2.6rem;text-align:center;'>🛡</div>", unsafe_allow_html=True)
-with h2:
     st.markdown(
         """
-        <div class='doom-title'>DOOM <span class='doom-accent'>// BACHALE</span></div>
-        <div class='doom-sub'>Cyber Defense Simulator &bull; Test every response before you make it &bull; All traffic is simulated</div>
+        <div class='flame-header'>
+          <svg class='flame-svg' viewBox='0 0 180 112'>
+            <defs>
+              <linearGradient id='doomFireFill' x1='15%' y1='100%' x2='85%' y2='0%'>
+                <stop offset='0%' stop-color='#1B1230'/>
+                <stop offset='38%' stop-color='#7C3AED'/>
+                <stop offset='68%' stop-color='#A78BFA'/>
+                <stop offset='100%' stop-color='#34D399'/>
+              </linearGradient>
+              <linearGradient id='doomFireStroke' x1='0%' y1='100%' x2='100%' y2='0%'>
+                <stop offset='0%' stop-color='#C4B5FD'/>
+                <stop offset='65%' stop-color='#A78BFA'/>
+                <stop offset='100%' stop-color='#34D399'/>
+              </linearGradient>
+            </defs>
+            <path d='M90,6 C100,24 114,20 119,35 C128,28 138,40 135,54 C150,52 162,65 157,80 C152,98 128,104 90,104 C52,104 28,98 23,80 C18,65 30,52 45,54 C42,40 52,28 61,35 C66,20 80,24 90,6 Z'
+                  fill='url(#doomFireFill)' stroke='url(#doomFireStroke)' stroke-width='2.6'/>
+            <path d='M90,20 C96,32 106,30 110,41 C116,36 123,45 121,55 C132,54 141,63 137,75 C133,89 116,94 90,94 C64,94 47,89 43,75 C39,63 48,54 59,55 C57,45 64,36 70,41 C74,30 84,32 90,20 Z'
+                  fill='rgba(5,3,10,0.62)'/>
+            <text x='90' y='73' text-anchor='middle' fill='#F5F3FF'
+                  font-family='Bahnschrift, Segoe UI, sans-serif'
+                  font-size='28' font-weight='900' letter-spacing='3'>DOOM</text>
+          </svg>
+          <div>
+            <div class='bachalo-text'>BACHALO</div>
+            <span class='sim-pill'>SIMULATED TRAFFIC</span>
+          </div>
+        </div>
         """,
         unsafe_allow_html=True,
     )
-with h3:
+with h2:
     st.markdown(f"<div class='defcon-pill {defcon_cls}'>{defcon_text}</div>", unsafe_allow_html=True)
 
-st.markdown("<hr/>", unsafe_allow_html=True)
+# Easy 3-step visual flow guide
+s1_cls = "step-done" if attacked else "step-on"
+s2_cls = "step-done" if action else ("step-on" if attacked else "")
+s3_cls = "step-done" if action else ""
+st.markdown(
+    f"""
+    <div class='steps-bar'>
+      <div class='step-pill {s1_cls}'>① PICK ATTACK</div>
+      <div class='step-pill {s2_cls}'>② COMPARE 4 RESPONSES</div>
+      <div class='step-pill {s3_cls}'>③ APPLY BEST MOVE</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # KPI Strip
 k1, k2, k3, k4 = st.columns(4)
@@ -534,30 +595,29 @@ k1.metric("NETWORK STATUS", "LOCKED" if action == "isolate" else "TRAPPED" if ac
 k2.metric(
     "SUSPICION SCORE",
     f"{attacked_info['score']:.2f}" if attacked_info else f"{anomaly_score(NORMAL):.2f}",
-    delta="Alert > 0.62 (or > 3× normal)",
+    delta="Alert > 0.62 (or > 3×)",
     delta_color="off",
 )
 k3.metric("DEVICES AT RISK", len(exposed_now) if detected else 0)
 k4.metric("SERVICES OFFLINE", len(offline_now))
 
-# Alert Strip
+# Alert Strip (short & crisp)
 if action == "isolate":
-    st.success(f"ISOLATED — `{attacked}` disconnected. Services offline: **{', '.join(sorted(offline_now))}**")
+    st.success(f"Isolated `{attacked}`. Offline: **{', '.join(sorted(offline_now))}**")
 elif action == "honeypot":
-    st.info(f"DECOY ACTIVE — `{attacked}` attacker traffic simulated as diverted to `Decoy Trap` (0 devices offline).")
+    st.info(f"Simulated decoy active for `{attacked}` (0 devices offline).")
 elif action == "ratelimit":
-    st.warning(f"BLOCKED LINK — `{st.session_state.cut_edge[0]} ↔ {st.session_state.cut_edge[1]}` cut.")
+    st.warning(f"Blocked link: `{st.session_state.cut_edge[0]} ↔ {st.session_state.cut_edge[1]}`")
 elif detected:
-    st.error(f"⚠ **{attacked_info['name'].upper()}** on **{attacked}** — {attacked_info['reason']}  |  *Detector: {attacked_info['engine']}*")
-    st.caption("Honest signal: suspicion scores highlight unusual behaviour, not proof of breach. Compare the 4 responses below before acting.")
+    st.error(f"**{attacked_info['name']}** on **{attacked}** — {attacked_info['reason']}")
 else:
-    st.success("All 8 simulated devices are operating inside normal baseline traffic.")
+    st.success("All 8 devices look normal.")
 
 # ------------------------------------------------------------------
 # 9. Response Comparison Cards (Directly below alert)
 # ------------------------------------------------------------------
 if attacked:
-    st.markdown("### ⚖ COMPARE 4 RESPONSES — TEST BEFORE YOU ACT")
+    st.markdown("### Compare 4 Responses")
     timelines = simulate_timelines(attacked, delay_sec, sec_priority)
     cols = st.columns(4)
     for col, t in zip(cols, timelines):
@@ -568,18 +628,18 @@ if attacked:
         with col:
             cls = "timeline-card timeline-rec" if t["recommended"] else "timeline-card"
             badge = "<span class='tc-badge'>★ RECOMMENDED</span>" if t["recommended"] else "<span class='tc-badge-muted'>OPTION</span>"
-            sc_col = "#00E676" if t["recommended"] else "#E6F4EC"
+            sc_col = "#34D399" if t["recommended"] else "#F5F3FF"
             st.markdown(
                 f"""
                 <div class='{cls}'>
                     <div class='tc-title'>{t['title']}</div>
                     {badge}
                     <div class='tc-score' style='color:{sc_col};'>{t['risk']}</div>
-                    <div class='tc-meta'>RISK SCORE (lower = better)</div>
-                    <div class='tc-meta'>DEVICES SAVED: <b>{devices_saved}/{len(DEVICES)}</b></div>
-                    <div class='tc-meta'>BREACH IMPACT: <b>{t['breach_cost']}</b> ({len(t['breach'])} at risk)</div>
+                    <div class='tc-meta'>RISK (lower = better)</div>
+                    <div class='tc-meta'>SAVED: <b>{devices_saved}/{len(DEVICES)}</b> &nbsp;|&nbsp; LOST: <b>{services_lost}</b></div>
+                    <div class='tc-meta'>BREACH IMPACT: <b>{t['breach_cost']}</b></div>
                     <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{b_pct}%;background:#FF2A4B;'></div></div>
-                    <div class='tc-meta'>SERVICES LOST: <b>{services_lost}</b> (impact: {t['downtime_cost']})</div>
+                    <div class='tc-meta'>OFFLINE IMPACT: <b>{t['downtime_cost']}</b></div>
                     <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{d_pct}%;background:#F59E0B;'></div></div>
                     <div class='tc-note'>{t['note']}</div>
                 </div>
@@ -587,7 +647,7 @@ if attacked:
                 unsafe_allow_html=True,
             )
             st.button(
-                "APPLY RESPONSE",
+                "APPLY",
                 key=f"btn_{t['key']}",
                 type="primary" if t["recommended"] else "secondary",
                 use_container_width=True,
@@ -595,17 +655,17 @@ if attacked:
                 args=(t["key"], t["title"], t["cut_edge"]),
             )
 else:
-    st.caption("Select a device and attack type in the sidebar, then click **LAUNCH ATTACK** to compare **Do Nothing**, **Block**, **Isolate**, and **Decoy**.")
+    st.caption("Click **LAUNCH ATTACK** in the sidebar to compare **Do Nothing**, **Block**, **Isolate**, and **Decoy**.")
 
 # ------------------------------------------------------------------
-# 10. Kill-Chain Tracker + Animated Network Map
+# 10. Kill-Chain Strip + Enhanced Network Map
 # ------------------------------------------------------------------
-kc_stages = ["1 // RECON", "2 // INITIAL ACCESS", "3 // LATERAL MOVE", "4 // EXFILTRATION"]
+kc_stages = ["1 RECON", "2 ACCESS", "3 LATERAL", "4 EXFILTRATION"]
 active_stage = -1 if not detected else (0 if action in ("isolate", "honeypot") else min(3, 1 + hops))
 kc_html = "<div class='killchain'>"
 for idx, label in enumerate(kc_stages):
     if action in ("isolate", "honeypot") and detected and idx == 1:
-        kc_html += f"<div class='kc-step kc-safe'>{label} [BLOCKED]</div>"
+        kc_html += f"<div class='kc-step kc-safe'>{label} [STOPPED]</div>"
     elif detected and idx <= active_stage and action not in ("isolate", "honeypot"):
         kc_html += f"<div class='kc-step kc-active'>{label}</div>"
     else:
@@ -614,12 +674,12 @@ kc_html += "</div>"
 st.markdown(kc_html, unsafe_allow_html=True)
 
 def node_color(d: str) -> str:
-    if d in offline_now: return "#475569"
+    if d in offline_now: return "#64748B"
     if action == "honeypot" and d == attacked: return "#FACC15"
     if detected and d == attacked: return "#FF2A4B"
     if detected and d in exposed_now and action not in ("isolate", "honeypot"): return "#F97316"
     if detected and d in next_wave: return "#FBBF24"
-    return "#00E676"
+    return "#34D399"
 
 def node_status(d: str) -> str:
     if d in offline_now: return "OFFLINE / ISOLATED"
@@ -654,12 +714,7 @@ radar_payload = {
     ],
     "decoy": {"from": attacked, "x": POS[attacked][0] + 1.15, "y": POS[attacked][1] + 1.0} if (action == "honeypot" and attacked) else None,
 }
-render_doomsday_radar(radar_payload, height=470)
-st.markdown(
-    "<div class='legend-bar'>🟢 NORMAL &nbsp;•&nbsp; 🟡 NEXT HOP / DIVERTED &nbsp;•&nbsp; 🟠 AT RISK &nbsp;•&nbsp; 🔴 COMPROMISED &nbsp;•&nbsp; ⚫ OFFLINE &nbsp;•&nbsp; 💎 DECOY TRAP<br/>"
-    "<b>Circle number (1–10)</b> = Device importance (10 = most critical, e.g. Finance DB &nbsp;|&nbsp; 2 = least critical, e.g. IoT Cam). Simulated traffic only.</div>",
-    unsafe_allow_html=True,
-)
+render_doomsday_radar(radar_payload, height=478)
 
 # ------------------------------------------------------------------
 # 11. Live Telemetry + Incident Blackbox
@@ -667,10 +722,10 @@ st.markdown(
 st.markdown("<hr/>", unsafe_allow_html=True)
 left, right = st.columns([3, 2])
 with left:
-    st.markdown(f"### 📡 LIVE TELEMETRY // `{watch}`")
+    st.markdown(f"### Traffic — `{watch}`")
     mcols = st.columns(3)
     for col, lbl, val, norm in zip(mcols, LABELS, now, NORMAL):
-        delta = f"{val / norm:.1f}× baseline" if val > 0 else "OFFLINE"
+        delta = f"{val / norm:.1f}× normal" if val > 0 else "OFFLINE"
         col.metric(lbl, val, delta=delta, delta_color="inverse" if val > norm * 2 else "normal")
 
     rng = random.Random(hash(watch) & 0xFFFF)
@@ -682,21 +737,22 @@ with left:
         hist += [0] * 8
     elif action == "honeypot" and attacked == watch:
         hist += [NORMAL[chart_idx] * rng.uniform(0.9, 1.1) for _ in range(8)]
-    st.caption(f"SIGNAL: {LABELS[chart_idx]}")
-    st.line_chart(hist, color="#00E676")
+    chart_col = "#FF4D6A" if (detected and attacked == watch and action not in ("isolate", "honeypot")) else ("#00E5FF" if action == "honeypot" else "#34D399")
+    st.caption(LABELS[chart_idx])
+    st.line_chart(hist, color=chart_col)
 
 with right:
-    st.markdown("### 🧾 INCIDENT BLACKBOX")
+    st.markdown("### Incident Log")
     if st.session_state.log:
-        header = f"DOOM - BACHALE // INCIDENT REPORT\nOPERATOR: {st.session_state.operator}\n" + ("-" * 42) + "\n"
+        header = f"DOOM BACHALO — INCIDENT REPORT\nOPERATOR: {st.session_state.operator}\n" + ("-" * 42) + "\n"
         report = header + "\n".join(st.session_state.log)
         st.code(report, language="text")
         st.download_button(
-            "⬇ EXPORT INCIDENT LOG",
+            "EXPORT LOG (.txt)",
             data=report,
-            file_name="doom_bachale_incident_log.txt",
+            file_name="doom_bachalo_incident_log.txt",
             mime="text/plain",
             use_container_width=True,
         )
     else:
-        st.caption("No incidents yet. Click LAUNCH ATTACK in the sidebar to simulate an attack.")
+        st.caption("No events yet.")
