@@ -7,20 +7,14 @@ import random
 from datetime import datetime
 import networkx as nx
 import streamlit as st
-import importlib
-import radar_canvas
-importlib.reload(radar_canvas)
 from radar_canvas import render_doomsday_radar
-import home_screen
-importlib.reload(home_screen)
 from home_screen import render_home_screen
-import doom_figure
-importlib.reload(doom_figure)
 from doom_figure import render_doom_figure
 
 # ------------------------------------------------------------------
 # Auto-detect custom logo (PNG / JPG / WEBP)
 # ------------------------------------------------------------------
+@st.cache_data
 def load_asset_uri(*rels):
     base_dir = os.path.dirname(os.path.abspath(__file__))
     for rel in rels:
@@ -676,7 +670,9 @@ if "attacked" not in st.session_state:
     st.session_state.kind = None
     st.session_state.action = None
     st.session_state.cut_edge = None
+if "node_samples" not in st.session_state:
     st.session_state.node_samples = _fresh_baseline_map()
+if "attack_sample" not in st.session_state:
     st.session_state.attack_sample = None
 
 def log_event(msg: str):
@@ -757,8 +753,8 @@ def node_traffic(dev: str):
     if action == "isolate" and attacked and dev in offline_if_isolated(attacked):
         return [0, 0, 0]
     if attacked == dev and action not in ("isolate", "honeypot"):
-        return st.session_state.attack_sample or ATTACKS[kind]
-    return st.session_state.node_samples.get(dev, NORMAL)
+        return st.session_state.get("attack_sample") or ATTACKS[kind]
+    return st.session_state.get("node_samples", {}).get(dev, NORMAL)
 
 now = node_traffic(watch)
 attacked_info = classify_attack(node_traffic(attacked)) if attacked else None
@@ -1050,7 +1046,7 @@ with exp_ml:
         ev = evaluate_detectors()
         im, rm, hm = ev["iforest"], ev["rule"], ev["hybrid"]
         st.caption(f"Computed live on a held-out {ev['n_total']}-sample labeled test set (seed 999, separate from training).")
-        st.dataframe(
+        st.table(
             [
                 {
                     "Detector": "DOOM Hybrid (IF > 0.62 OR 3×)",
@@ -1076,15 +1072,18 @@ with exp_ml:
                     "Stealth": f"{rm['stealth_hit']}/30",
                     "TP/FP/FN/TN": f"{rm['tp']}/{rm['fp']}/{rm['fn']}/{rm['tn']}",
                 },
-            ],
-            use_container_width=True,
-            hide_index=True,
+            ]
         )
-        st.bar_chart(
-            {
-                "DOOM Hybrid": [round(hm["prec"] * 100, 1), round(hm["rec"] * 100, 1), round(hm["f1"] * 100, 1)],
-                "IF alone (>0.62)": [round(im["prec"] * 100, 1), round(im["rec"] * 100, 1), round(im["f1"] * 100, 1)],
-                "Static 3x Rule": [round(rm["prec"] * 100, 1), round(rm["rec"] * 100, 1), round(rm["f1"] * 100, 1)],
-            },
-            color=["#34D399", "#00E5FF", "#A78BFA"],
-        )
+        bars_html = ""
+        for label, val, col in [
+            ("DOOM Hybrid F1", hm["f1"] * 100, "#34D399"),
+            ("Isolation Forest F1", im["f1"] * 100, "#00E5FF"),
+            ("Static 3× Rule F1", rm["f1"] * 100, "#A78BFA"),
+        ]:
+            bars_html += (
+                f"<div style='font-family:Consolas,monospace;font-size:11px;color:#C2B8DF;margin-top:8px;'>"
+                f"{label}: <b style='color:{col};'>{val:.1f}%</b></div>"
+                f"<div style='height:7px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden;margin-top:3px;'>"
+                f"<div style='height:100%;width:{val:.1f}%;background:{col};border-radius:99px;'></div></div>"
+            )
+        st.markdown(bars_html, unsafe_allow_html=True)

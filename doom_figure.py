@@ -330,15 +330,14 @@ function drawLightning() {
     ctx.lineTo(x, y);
   }
   ctx.strokeStyle = Math.random() > 0.35 ? mainCol : altCol;
-  ctx.lineWidth = isDistress ? 2.1 : 1.5;
-  ctx.shadowColor = mainCol;
-  ctx.shadowBlur = 14;
+  ctx.lineWidth = isDistress ? 2.0 : 1.4;
   ctx.globalAlpha = 0.85;
   ctx.stroke();
   ctx.restore();
 }
 
 function frame() {
+  if (document.hidden) { requestAnimationFrame(frame); return; }
   ctx.clearRect(0, 0, W, H);
   drawLightning();
   sparks.forEach(s => {
@@ -346,16 +345,13 @@ function frame() {
     if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; }
     if (s.x < -10) s.x = W + 10;
     if (s.x > W + 10) s.x = -10;
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.globalAlpha = s.a * 0.30;
     ctx.fillStyle = s.col;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = s.a;
-    ctx.shadowColor = s.col;
-    ctx.shadowBlur = 10;
-    ctx.fill();
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
   });
+  ctx.globalAlpha = 1;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

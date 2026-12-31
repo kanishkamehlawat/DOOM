@@ -282,6 +282,7 @@ function drawAttackRings(time) {
 }
 
 function draw(time) {
+  if (document.hidden) { requestAnimationFrame(draw); return; }
   updateNodePos();
   ctx.clearRect(0, 0, W, H);
   drawGridAndZones();
@@ -312,7 +313,7 @@ function draw(time) {
     ctx.restore();
   });
 
-  // Animated traffic packets
+  // Animated traffic packets (fast lightweight halo instead of heavy shadowBlur)
   packets.forEach(p => {
     p.t += p.speed * p.dir;
     if (p.t > 1) p.t = 0;
@@ -321,14 +322,15 @@ function draw(time) {
     const [x2, y2] = nodePos[p.b];
     const px = x1 + (x2 - x1) * p.t;
     const py = y1 + (y2 - y1) * p.t;
-    ctx.save();
+    const col = p.hot ? '#FF4D6A' : '#34D399';
     ctx.beginPath();
-    ctx.arc(px, py, p.hot ? 4.4 : 3.0, 0, Math.PI * 2);
-    ctx.fillStyle = p.hot ? '#FF4D6A' : '#34D399';
-    ctx.shadowColor = p.hot ? '#FF2A4B' : '#34D399';
-    ctx.shadowBlur = p.hot ? 12 : 8;
+    ctx.arc(px, py, p.hot ? 7.5 : 5.4, 0, Math.PI * 2);
+    ctx.fillStyle = p.hot ? 'rgba(255, 77, 106, 0.24)' : 'rgba(52, 211, 153, 0.20)';
     ctx.fill();
-    ctx.restore();
+    ctx.beginPath();
+    ctx.arc(px, py, p.hot ? 4.0 : 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
   });
 
   // Decoy Trap node
