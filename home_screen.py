@@ -8,8 +8,6 @@ _IMAGE_CANDIDATES = (
     "assets/center_card.png",
     "assets/center_card.webp",
 )
-
-
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -43,9 +41,9 @@ _HOME_HTML = """
     position: relative;
     width: 100%; height: 630px;
     border-radius: 16px;
-    border: 1px solid rgba(0, 230, 118, 0.28);
+    border: 1px solid rgba(0, 230, 118, 0.25);
     background:
-      radial-gradient(circle at 50% 52%, rgba(0, 230, 118, 0.14) 0%, rgba(124, 58, 237, 0.10) 28%, rgba(4, 14, 9, 0.92) 55%, #020503 82%);
+      radial-gradient(ellipse at 50% 54%, rgba(124, 58, 237, 0.16) 0%, rgba(0, 230, 118, 0.11) 26%, rgba(4, 12, 8, 0.94) 56%, #020503 84%);
     box-shadow: inset 0 0 80px rgba(0, 230, 118, 0.08), 0 0 40px rgba(0, 0, 0, 0.85);
     overflow: hidden;
   }
@@ -57,8 +55,8 @@ _HOME_HTML = """
 
   /* Corner brackets */
   .corner {
-    position: absolute; width: 20px; height: 20px; z-index: 8;
-    border-color: rgba(0, 230, 118, 0.65); border-style: solid; pointer-events: none;
+    position: absolute; width: 20px; height: 20px; z-index: 10;
+    border-color: rgba(0, 230, 118, 0.62); border-style: solid; pointer-events: none;
   }
   .tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
   .tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
@@ -142,9 +140,9 @@ _HOME_HTML = """
      NAVBAR
      ============================================================ */
   .nav {
-    position: relative; z-index: 6;
+    position: relative; z-index: 9;
     display: flex; justify-content: space-between; align-items: center;
-    height: 52px; padding: 0 28px;
+    height: 50px; padding: 0 28px;
     border-bottom: 1px solid rgba(0, 230, 118, 0.16);
     background: linear-gradient(180deg, rgba(2, 8, 5, 0.90), rgba(2, 8, 5, 0.35));
     font-family: Consolas, 'Courier New', monospace;
@@ -169,7 +167,7 @@ _HOME_HTML = """
     transition: all 0.2s ease;
   }
   .replay-btn:hover {
-    background: rgba(0, 230, 118, 0.22);
+    background: rgba(0, 230, 118, 0.24);
     box-shadow: 0 0 12px rgba(0, 230, 118, 0.35);
   }
   @keyframes pulseDot {
@@ -178,16 +176,16 @@ _HOME_HTML = """
   }
 
   /* ============================================================
-     SCREEN 2: CENTER IMAGE + CIRCULAR BLOOMING STEM NODES
+     SCREEN 2: SHINING ACE CARD (NO CIRCLE!) + SWOOSHING MINI CARDS
      ============================================================ */
   .scene {
     position: relative; z-index: 4;
-    width: 100%; height: 576px;
+    width: 100%; height: 578px;
   }
 
   .scene-head {
-    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    text-align: center; z-index: 6; pointer-events: none;
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    text-align: center; z-index: 8; pointer-events: none;
     white-space: nowrap;
   }
   .scene-title {
@@ -200,147 +198,170 @@ _HOME_HTML = """
     font-size: 13px; color: #A9CBB8; letter-spacing: 0.04em; margin-top: 3px;
   }
 
-  /* Dynamic SVG Stems Overlay */
-  svg#stems {
+  /* Swoosh Trail SVG overlay (behind main card, connects card -> mini cards) */
+  svg#trails {
     position: absolute; inset: 0; width: 100%; height: 100%;
     z-index: 3; pointer-events: none;
   }
-  .stem-path {
+  .trail-line {
     fill: none;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-    opacity: 0.92;
-    transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-  }
-  .stem-path.left-stem { stroke: url(#stemGradL); }
-  .stem-path.right-stem { stroke: url(#stemGradR); }
-  .stem-path.glow {
-    stroke-width: 3.4;
-    filter: drop-shadow(0 0 8px #00E676);
-  }
-  .stem-dot {
-    fill: #00E676;
-    stroke: #041009;
     stroke-width: 2;
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: scale(0);
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    stroke-linecap: round;
+    opacity: 0;
+    transition: stroke-dashoffset 0.58s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
   }
-  .stem-dot.show {
-    transform: scale(1);
-    filter: drop-shadow(0 0 10px #00E676);
-  }
-  .stem-dot.violet { fill: #A78BFA; }
-  .stem-dot.violet.show { filter: drop-shadow(0 0 10px #A78BFA); }
+  .trail-line.left-t  { stroke: url(#trailL); }
+  .trail-line.right-t { stroke: url(#trailR); }
+  .trail-line.dealt   { opacity: 0.36; }
+  .trail-line.hot     { opacity: 0.95; stroke-width: 3; filter: drop-shadow(0 0 8px #00E676); }
+  .trail-line.right-t.hot { filter: drop-shadow(0 0 8px #A78BFA); }
 
-  /* Center Glowing Portrait Circle */
-  .center-hub {
+  /* Full Glowing Ace Card — NO CIRCLE, NO RINGS */
+  .ace-wrap {
     position: absolute;
-    left: 50%; top: 53%;
+    left: 50%; top: 55%;
     transform: translate(-50%, -50%);
-    width: 268px; height: 268px;
+    width: 286px; height: 378px;
+    z-index: 6;
     display: flex; align-items: center; justify-content: center;
-    z-index: 5;
+    animation: aceFloat 4.2s ease-in-out infinite;
   }
-  .hub-ring {
-    position: absolute; inset: -14px; border-radius: 50%;
-    border: 1.8px solid rgba(0, 230, 118, 0.35);
-    border-top-color: #00E676;
-    border-right-color: #A78BFA;
-    animation: spinCW 18s linear infinite;
-    box-shadow: 0 0 34px rgba(0, 230, 118, 0.25), inset 0 0 28px rgba(167, 139, 250, 0.16);
+  @keyframes aceFloat {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+    50%      { transform: translate(-50%, -50%) translateY(-8px); }
   }
-  .hub-ring-2 {
-    position: absolute; inset: -28px; border-radius: 50%;
-    border: 1px dashed rgba(167, 139, 250, 0.32);
-    animation: spinCCW 26s linear infinite;
+  /* Soft green + violet flame aura behind the card (NOT a circle border!) */
+  .ace-aura {
+    position: absolute;
+    inset: -26px -34px;
+    background:
+      radial-gradient(ellipse at 32% 18%, rgba(0, 230, 118, 0.36), transparent 55%),
+      radial-gradient(ellipse at 62% 38%, rgba(167, 139, 250, 0.34), transparent 58%),
+      radial-gradient(ellipse at 50% 82%, rgba(0, 230, 118, 0.22), transparent 55%);
+    filter: blur(22px);
+    animation: auraPulse 3.2s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
   }
-  .hub-circle {
-    width: 244px; height: 244px; border-radius: 50%;
+  @keyframes auraPulse {
+    0%, 100% { opacity: 0.72; transform: scale(0.96); }
+    50%      { opacity: 1;    transform: scale(1.06); }
+  }
+  .ace-card {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    border-radius: 18px;
     overflow: hidden;
-    border: 3px solid #00E676;
-    background: #050B08;
+    background: #040806;
     box-shadow:
-      0 0 34px rgba(0, 230, 118, 0.42),
-      0 0 60px rgba(139, 92, 246, 0.32),
-      inset 0 0 20px rgba(0, 0, 0, 0.6);
-    display: flex; align-items: center; justify-content: center;
-    position: relative;
+      0 0 28px rgba(0, 230, 118, 0.38),
+      0 0 58px rgba(139, 92, 246, 0.34),
+      0 18px 42px rgba(0, 0, 0, 0.78);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
   }
-  .hub-circle img {
+  .ace-card.flash {
+    box-shadow:
+      0 0 46px rgba(0, 230, 118, 0.85),
+      0 0 84px rgba(167, 139, 250, 0.72),
+      0 18px 42px rgba(0, 0, 0, 0.85);
+  }
+  .ace-card img {
     width: 100%; height: 100%;
     object-fit: cover;
-    object-position: center 38%;
-    transform: scale(1.03);
+    object-position: center center;
+    display: block;
   }
-  .hub-fallback {
-    text-align: center; padding: 18px;
-    font-family: Consolas, monospace; font-size: 11px; color: #A9CBB8; line-height: 1.5;
+  /* Glossy light-glint sweep across the Ace card */
+  .ace-shine {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(255, 255, 255, 0.08) 44%,
+      rgba(185, 246, 202, 0.28) 50%,
+      rgba(196, 181, 253, 0.16) 55%,
+      transparent 68%
+    );
+    transform: translateX(-140%);
+    animation: shineSweep 4.6s ease-in-out infinite;
   }
-  .hub-fallback b { color: #00E676; }
+  @keyframes shineSweep {
+    0%   { transform: translateX(-140%); }
+    42%  { transform: translateX(140%); }
+    100% { transform: translateX(140%); }
+  }
+  .ace-fallback {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%; padding: 20px; text-align: center;
+    font-family: Consolas, monospace; font-size: 12px; color: #A9CBB8; line-height: 1.5;
+  }
+  .ace-fallback b { color: #00E676; }
 
-  /* Orbiting Feature Node Cards */
-  .fnode {
-    position: absolute; z-index: 6;
-    width: 242px;
-    background: rgba(6, 17, 11, 0.90);
-    border: 1px solid rgba(0, 230, 118, 0.34);
-    border-left: 3px solid #00E676;
-    border-radius: 10px;
-    padding: 11px 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  /* Swooshing Mini Feature Cards (start hidden BEHIND Ace card!) */
+  .mcard {
+    position: absolute; z-index: 5;
+    width: 248px;
+    background: linear-gradient(155deg, rgba(8, 22, 14, 0.94), rgba(6, 13, 10, 0.94));
+    border: 1px solid rgba(0, 230, 118, 0.38);
+    border-top: 2.5px solid #00E676;
+    border-radius: 12px;
+    padding: 13px 15px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(0, 230, 118, 0.12);
     opacity: 0;
-    transform: scale(0.86) translateY(8px);
-    transition:
-      opacity 0.48s ease,
-      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.2s ease,
-      box-shadow 0.2s ease;
     cursor: pointer;
     pointer-events: none;
+    will-change: transform, opacity;
   }
-  .fnode.right {
-    border-left: 1px solid rgba(167, 139, 250, 0.36);
-    border-right: 3px solid #A78BFA;
-    border-top-color: rgba(167, 139, 250, 0.34);
-    border-bottom-color: rgba(167, 139, 250, 0.34);
+  .mcard.right {
+    border-color: rgba(167, 139, 250, 0.42);
+    border-top: 2.5px solid #A78BFA;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(167, 139, 250, 0.14);
     text-align: right;
   }
-  .fnode.show {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+  .mcard.landed {
     pointer-events: auto;
   }
-  .fnode:hover, .fnode.lit {
+  .mcard.landed:hover {
+    transform: translate(0px, -4px) scale(1.04) rotate(0deg) !important;
     border-color: #69F0AE;
-    box-shadow: 0 0 22px rgba(0, 230, 118, 0.32);
-    transform: scale(1.03) translateY(-2px);
+    box-shadow: 0 0 26px rgba(0, 230, 118, 0.38), 0 12px 28px rgba(0, 0, 0, 0.65);
   }
-  .fnode.right:hover, .fnode.right.lit {
+  .mcard.right.landed:hover {
     border-color: #C4B5FD;
-    box-shadow: 0 0 22px rgba(167, 139, 250, 0.34);
+    box-shadow: 0 0 26px rgba(167, 139, 250, 0.40), 0 12px 28px rgba(0, 0, 0, 0.65);
   }
-  .fn-tag {
-    font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
-    letter-spacing: 0.14em; color: #00E676; margin-bottom: 3px;
+  @keyframes landPopGreen {
+    0%   { box-shadow: 0 0 38px rgba(0, 230, 118, 0.78); }
+    100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(0, 230, 118, 0.12); }
   }
-  .fnode.right .fn-tag { color: #C4B5FD; }
-  .fn-title { font-size: 14.5px; font-weight: 800; color: #EFFBF4; margin-bottom: 2px; }
-  .fn-desc { font-size: 11.8px; color: #9FC1AE; line-height: 1.38; }
+  @keyframes landPopViolet {
+    0%   { box-shadow: 0 0 38px rgba(167, 139, 250, 0.80); }
+    100% { box-shadow: 0 10px 26px rgba(0, 0, 0, 0.60), 0 0 16px rgba(167, 139, 250, 0.14); }
+  }
+  .mcard.flash-g { animation: landPopGreen 0.65s ease; }
+  .mcard.flash-v { animation: landPopViolet 0.65s ease; }
 
-  /* Exact radial positions around the center circle */
-  .n0 { left: 2.5%;  top: 102px; }
-  .n1 { left: 1.2%;  top: 256px; }
-  .n2 { left: 2.5%;  top: 410px; }
-  .n3 { right: 2.5%; top: 102px; }
-  .n4 { right: 1.2%; top: 256px; }
-  .n5 { right: 2.5%; top: 410px; }
+  .mc-tag {
+    font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.14em; color: #00E676; margin-bottom: 4px;
+  }
+  .mcard.right .mc-tag { color: #C4B5FD; }
+  .mc-title { font-size: 15px; font-weight: 800; color: #EFFBF4; margin-bottom: 3px; }
+  .mc-desc { font-size: 12px; color: #A2C5B1; line-height: 1.4; }
+
+  /* Balanced resting positions around the Ace card */
+  .m0 { left: 3.5%;  top: 108px; }
+  .m1 { left: 1.5%;  top: 256px; }
+  .m2 { left: 3.5%;  top: 404px; }
+  .m3 { right: 3.5%; top: 108px; }
+  .m4 { right: 1.5%; top: 256px; }
+  .m5 { right: 3.5%; top: 404px; }
 
   .sim-foot {
     position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
     font-family: Consolas, monospace; font-size: 10px; letter-spacing: 0.12em;
-    color: rgba(127, 168, 147, 0.78); z-index: 6; pointer-events: none;
+    color: rgba(127, 168, 147, 0.78); z-index: 8; pointer-events: none;
     white-space: nowrap;
   }
 
@@ -348,9 +369,8 @@ _HOME_HTML = """
   @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
   @media (max-width: 960px) {
-    .fnode { width: 195px; padding: 8px 10px; }
-    .hub-circle { width: 185px; height: 185px; }
-    .center-hub { width: 205px; height: 205px; }
+    .ace-wrap { width: 210px; height: 278px; }
+    .mcard { width: 190px; padding: 9px 11px; }
   }
 </style>
 </head>
@@ -381,25 +401,26 @@ _HOME_HTML = """
       <span>CYBER DEFENSE SIMULATOR</span>
       <span>DEVICES: <b>08</b></span>
       <span>RESPONSES: <b>04</b></span>
-      <button class="replay-btn" onclick="replayStems()">↻ REPLAY</button>
+      <button class="replay-btn" onclick="replayDeal()">↻ DEAL AGAIN</button>
     </div>
   </div>
 
-  <!-- SCREEN 2: CENTER IMAGE + BLOOMING STEM FEATURE NODES -->
+  <!-- SCREEN 2: SHINING ACE CARD + SWOOSHING MINI FEATURE CARDS -->
   <div class="scene" id="scene">
     <div class="scene-head">
       <div class="scene-title">DOOM <span>-</span> BACHALE</div>
       <div class="scene-sub">Test every response before you make it.</div>
     </div>
 
-    <svg id="stems">
+    <!-- Energy swoosh trails behind the Ace card -->
+    <svg id="trails">
       <defs>
-        <linearGradient id="stemGradL" x1="100%" y1="0%" x2="0%" y2="0%">
+        <linearGradient id="trailL" x1="100%" y1="0%" x2="0%" y2="0%">
           <stop offset="0%" stop-color="#A78BFA"/>
-          <stop offset="45%" stop-color="#00E676"/>
+          <stop offset="50%" stop-color="#00E676"/>
           <stop offset="100%" stop-color="#69F0AE"/>
         </linearGradient>
-        <linearGradient id="stemGradR" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id="trailR" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="#00E676"/>
           <stop offset="55%" stop-color="#69F0AE"/>
           <stop offset="100%" stop-color="#A78BFA"/>
@@ -407,45 +428,46 @@ _HOME_HTML = """
       </defs>
     </svg>
 
-    <div class="center-hub" id="centerHub">
-      <div class="hub-ring"></div>
-      <div class="hub-ring-2"></div>
-      <div class="hub-circle">
+    <!-- Main Glowing Ace of Spades Card (NO CIRCLE AROUND IT!) -->
+    <div class="ace-wrap" id="aceWrap">
+      <div class="ace-aura"></div>
+      <div class="ace-card" id="aceCard">
         __CENTER_IMAGE__
+        <div class="ace-shine"></div>
       </div>
     </div>
 
-    <!-- 6 Feature Nodes blooming around the center circle one by one -->
-    <div class="fnode left n0" data-idx="0">
-      <div class="fn-tag">01 &bull; DETECT</div>
-      <div class="fn-title">Isolation Forest</div>
-      <div class="fn-desc">Learns normal traffic and flags unusual behaviour.</div>
+    <!-- 6 Mini Feature Cards swooshing out from behind the Ace card -->
+    <div class="mcard left m0" data-idx="0">
+      <div class="mc-tag">01 &bull; DETECT</div>
+      <div class="mc-title">Isolation Forest</div>
+      <div class="mc-desc">Learns normal traffic and flags unusual behaviour.</div>
     </div>
-    <div class="fnode left n1" data-idx="1">
-      <div class="fn-tag">02 &bull; EXPLAIN</div>
-      <div class="fn-title">Attack Classification</div>
-      <div class="fn-desc">Names the attack with clear plain-English reasons.</div>
+    <div class="mcard left m1" data-idx="1">
+      <div class="mc-tag">02 &bull; EXPLAIN</div>
+      <div class="mc-title">Attack Classification</div>
+      <div class="mc-desc">Names the attack with clear plain-English reasons.</div>
     </div>
-    <div class="fnode left n2" data-idx="2">
-      <div class="fn-tag">03 &bull; BLAST RADIUS</div>
-      <div class="fn-title">Delay Impact</div>
-      <div class="fn-desc">Shows how responding late spreads risk to neighbours.</div>
+    <div class="mcard left m2" data-idx="2">
+      <div class="mc-tag">03 &bull; BLAST RADIUS</div>
+      <div class="mc-title">Delay Impact</div>
+      <div class="mc-desc">Shows how responding late spreads risk to neighbours.</div>
     </div>
 
-    <div class="fnode right n3" data-idx="3">
-      <div class="fn-tag">04 &bull; SIMULATE</div>
-      <div class="fn-title">4 Response Futures</div>
-      <div class="fn-desc">Compare Do Nothing, Block, Isolate, and Decoy.</div>
+    <div class="mcard right m3" data-idx="3">
+      <div class="mc-tag">04 &bull; SIMULATE</div>
+      <div class="mc-title">4 Response Futures</div>
+      <div class="mc-desc">Compare Do Nothing, Block, Isolate, and Decoy.</div>
     </div>
-    <div class="fnode right n4" data-idx="4">
-      <div class="fn-tag">05 &bull; CONTAIN</div>
-      <div class="fn-title">Isolate or Decoy</div>
-      <div class="fn-desc">Disconnect a threat or divert it to a virtual decoy.</div>
+    <div class="mcard right m4" data-idx="4">
+      <div class="mc-tag">05 &bull; CONTAIN</div>
+      <div class="mc-title">Isolate or Decoy</div>
+      <div class="mc-desc">Disconnect a threat or divert it to a virtual decoy.</div>
     </div>
-    <div class="fnode right n5" data-idx="5">
-      <div class="fn-tag">06 &bull; RECORD</div>
-      <div class="fn-title">Incident Log</div>
-      <div class="fn-desc">Tracks every event and exports a summary report.</div>
+    <div class="mcard right m5" data-idx="5">
+      <div class="mc-tag">06 &bull; RECORD</div>
+      <div class="mc-title">Incident Log</div>
+      <div class="mc-desc">Tracks every event and exports a summary report.</div>
     </div>
 
     <div class="sim-foot">ALL NETWORK TRAFFIC AND RESPONSES ARE SIMULATED</div>
@@ -480,7 +502,7 @@ function finishPreloader() {
   preStatus.textContent = "READY.";
   setTimeout(() => {
     preloader.classList.add("hide");
-    startStemSequence();
+    dealCardsFromAce();
   }, 160);
 }
 preloader.addEventListener("click", finishPreloader);
@@ -490,10 +512,8 @@ const bootTimer = setInterval(() => {
   elapsed += TICK_MS;
   const pct = Math.min(100, (elapsed / DURATION_MS) * 100);
   preBar.style.width = pct + "%";
-  const remaining = Math.max(1, Math.ceil((DURATION_MS - elapsed) / 1000));
-  preCount.textContent = String(remaining);
-  const stepIdx = Math.min(4, Math.floor((pct / 100) * 5));
-  preStatus.textContent = bootSteps[stepIdx];
+  preCount.textContent = String(Math.max(1, Math.ceil((DURATION_MS - elapsed) / 1000)));
+  preStatus.textContent = bootSteps[Math.min(4, Math.floor((pct / 100) * 5))];
   if (elapsed >= DURATION_MS) {
     clearInterval(bootTimer);
     finishPreloader();
@@ -501,121 +521,135 @@ const bootTimer = setInterval(() => {
 }, TICK_MS);
 
 // ------------------------------------------------------------------
-// 2. Dynamic Curved Stems Growing Outward One By One
+// 2. Magician Swoosh Deal: Mini Cards Burst Out of the Ace Card!
 // ------------------------------------------------------------------
-const scene = document.getElementById("scene");
-const centerHub = document.getElementById("centerHub");
-const svg = document.getElementById("stems");
-const nodes = Array.from(document.querySelectorAll(".fnode"));
-let stemPaths = [];
-let stemDots = [];
-let seqTimers = [];
+const aceWrap = document.getElementById("aceWrap");
+const aceCard = document.getElementById("aceCard");
+const trailsSvg = document.getElementById("trails");
+const cards = Array.from(document.querySelectorAll(".mcard"));
+const START_ROT = [-24, -14, -22, 24, 14, 22];
+let trailPaths = [];
+let dealTimers = [];
 
-function buildStems() {
-  // Remove old stems (keep <defs>)
-  Array.from(svg.querySelectorAll(".stem-path, .stem-dot")).forEach(el => el.remove());
-  stemPaths = [];
-  stemDots = [];
+function clearTimers() {
+  dealTimers.forEach(t => clearTimeout(t));
+  dealTimers = [];
+}
 
-  const sw = scene.clientWidth || 1100;
-  const sh = scene.clientHeight || 576;
-  const cx = centerHub.offsetLeft;
-  const cy = centerHub.offsetTop;
-  const ringR = (centerHub.offsetWidth / 2) + 2;
+function getAceCenter() {
+  return { cx: aceWrap.offsetLeft, cy: aceWrap.offsetTop };
+}
 
+function buildTrailsAndOffsets() {
+  Array.from(trailsSvg.querySelectorAll(".trail-line")).forEach(el => el.remove());
+  trailPaths = [];
+  const { cx, cy } = getAceCenter();
   const SVG_NS = "http://www.w3.org/2000/svg";
-  nodes.forEach((node) => {
-    const isLeft = node.classList.contains("left");
-    const ex = isLeft ? (node.offsetLeft + node.offsetWidth) : node.offsetLeft;
-    const ey = node.offsetTop + (node.offsetHeight / 2);
 
-    const ang = Math.atan2(ey - cy, ex - cx);
-    const sx = cx + Math.cos(ang) * ringR;
-    const sy = cy + Math.sin(ang) * ringR;
+  return cards.map((card) => {
+    const isLeft = card.classList.contains("left");
+    const restCx = card.offsetLeft + card.offsetWidth / 2;
+    const restCy = card.offsetTop + card.offsetHeight / 2;
+    const edgeX = isLeft ? (card.offsetLeft + card.offsetWidth) : card.offsetLeft;
 
-    // Smooth S-curve stem growing out from the circle
-    const midX = (sx + ex) / 2;
-    const c1x = sx + (midX - sx) * 0.72;
-    const c1y = sy + (ey - sy) * 0.12;
-    const c2x = ex - (ex - midX) * 0.52;
-    const c2y = ey;
-
+    // Curved swoosh energy trail from behind Ace card -> inner edge of mini card
+    const midX = (cx + edgeX) / 2;
+    const liftY = (restCy < cy ? -32 : restCy > cy ? 32 : -18);
     const p = document.createElementNS(SVG_NS, "path");
-    p.setAttribute("d", `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-    p.classList.add("stem-path");
-    p.classList.add(isLeft ? "left-stem" : "right-stem");
-    svg.appendChild(p);
-
+    p.setAttribute("d", `M ${cx.toFixed(1)} ${cy.toFixed(1)} Q ${midX.toFixed(1)} ${(cy + liftY).toFixed(1)}, ${edgeX.toFixed(1)} ${restCy.toFixed(1)}`);
+    p.classList.add("trail-line", isLeft ? "left-t" : "right-t");
+    trailsSvg.appendChild(p);
     const len = p.getTotalLength();
     p.style.strokeDasharray = len;
     p.style.strokeDashoffset = len;
+    trailPaths.push(p);
 
-    const d = document.createElementNS(SVG_NS, "circle");
-    d.setAttribute("cx", ex.toFixed(1));
-    d.setAttribute("cy", ey.toFixed(1));
-    d.setAttribute("r", "5.5");
-    d.classList.add("stem-dot");
-    if (!isLeft) d.classList.add("violet");
-    svg.appendChild(d);
-
-    stemPaths.push(p);
-    stemDots.push(d);
+    return { dx: cx - restCx, dy: cy - restCy };
   });
 }
 
-function clearTimers() {
-  seqTimers.forEach(t => clearTimeout(t));
-  seqTimers = [];
+function tuckCardsBehindAce(offsets) {
+  cards.forEach((card, i) => {
+    card.classList.remove("landed", "flash-g", "flash-v");
+    card.style.transition = "none";
+    card.style.opacity = "0";
+    card.style.transform = `translate(${offsets[i].dx.toFixed(1)}px, ${offsets[i].dy.toFixed(1)}px) scale(0.16) rotate(${START_ROT[i]}deg)`;
+  });
 }
 
-function startStemSequence() {
+function dealCardsFromAce() {
   clearTimers();
-  buildStems();
-  nodes.forEach(n => n.classList.remove("show", "lit"));
+  const offsets = buildTrailsAndOffsets();
+  tuckCardsBehindAce(offsets);
 
-  // Bloom each stem -> dot -> card one by one
-  nodes.forEach((node, idx) => {
-    const baseDelay = 350 + idx * 820;
-    seqTimers.push(setTimeout(() => {
-      if (stemPaths[idx]) stemPaths[idx].style.strokeDashoffset = "0";
-    }, baseDelay));
-    seqTimers.push(setTimeout(() => {
-      if (stemDots[idx]) stemDots[idx].classList.add("show");
-      node.classList.add("show");
-    }, baseDelay + 420));
+  // Force browser reflow so the start position commits before animating
+  void document.body.offsetWidth;
+
+  cards.forEach((card, i) => {
+    const startDelay = 280 + i * 620;
+    const isLeft = card.classList.contains("left");
+
+    dealTimers.push(setTimeout(() => {
+      // Pulse the Ace card as each mini-card launches out
+      aceCard.classList.add("flash");
+      setTimeout(() => aceCard.classList.remove("flash"), 240);
+
+      // Draw swoosh trail outward
+      if (trailPaths[i]) {
+        trailPaths[i].style.opacity = "0.95";
+        trailPaths[i].style.strokeDashoffset = "0";
+      }
+
+      // Burst the mini-card out with a crisp spring swoosh
+      card.style.transition = "transform 0.72s cubic-bezier(0.16, 1.22, 0.34, 1), opacity 0.32s ease";
+      card.style.opacity = "1";
+      card.style.transform = "translate(0px, 0px) scale(1) rotate(0deg)";
+
+      // Settle glow + dim trail after landing
+      dealTimers.push(setTimeout(() => {
+        card.classList.add("landed", isLeft ? "flash-g" : "flash-v");
+        if (trailPaths[i]) {
+          trailPaths[i].classList.add("dealt");
+          trailPaths[i].style.opacity = "";
+        }
+      }, 660));
+    }, startDelay));
   });
 }
 
-function replayStems() {
-  startStemSequence();
+function replayDeal() {
+  clearTimers();
+  const { cx, cy } = getAceCenter();
+  // Pull all cards smoothly back into the Ace card first
+  trailPaths.forEach(p => { p.classList.remove("dealt", "hot"); p.style.opacity = "0"; });
+  cards.forEach((card, i) => {
+    card.classList.remove("landed", "flash-g", "flash-v");
+    const restCx = card.offsetLeft + card.offsetWidth / 2;
+    const restCy = card.offsetTop + card.offsetHeight / 2;
+    card.style.transition = "transform 0.36s cubic-bezier(0.55, 0, 0.85, 0.35), opacity 0.28s ease";
+    card.style.opacity = "0";
+    card.style.transform = `translate(${(cx - restCx).toFixed(1)}px, ${(cy - restCy).toFixed(1)}px) scale(0.16) rotate(${START_ROT[i]}deg)`;
+  });
+  dealTimers.push(setTimeout(dealCardsFromAce, 430));
 }
 
-// Highlight matching stem when hovering/clicking any node card
-nodes.forEach((node, idx) => {
-  node.addEventListener("mouseenter", () => {
-    if (stemPaths[idx]) stemPaths[idx].classList.add("glow");
-    node.classList.add("lit");
-  });
-  node.addEventListener("mouseleave", () => {
-    if (stemPaths[idx]) stemPaths[idx].classList.remove("glow");
-    node.classList.remove("lit");
-  });
+// Highlight swoosh trail when hovering any mini card
+cards.forEach((card, i) => {
+  card.addEventListener("mouseenter", () => { if (trailPaths[i]) trailPaths[i].classList.add("hot"); });
+  card.addEventListener("mouseleave", () => { if (trailPaths[i]) trailPaths[i].classList.remove("hot"); });
 });
 
 window.addEventListener("resize", () => {
-  if (preDone) {
-    buildStems();
-    stemPaths.forEach((p, i) => {
-      if (nodes[i].classList.contains("show")) p.style.strokeDashoffset = "0";
-    });
-    stemDots.forEach((d, i) => {
-      if (nodes[i].classList.contains("show")) d.classList.add("show");
-    });
-  }
+  if (!preDone) return;
+  const dealt = cards.map(c => c.classList.contains("landed"));
+  buildTrailsAndOffsets();
+  trailPaths.forEach((p, i) => {
+    if (dealt[i]) { p.style.strokeDashoffset = "0"; p.classList.add("dealt"); }
+  });
 });
 
 // ------------------------------------------------------------------
-// 3. Ambient Green + Violet Particles
+// 3. Ambient Green + Violet Flame Sparks
 // ------------------------------------------------------------------
 const canvas = document.getElementById("fx");
 const ctx = canvas.getContext("2d");
@@ -630,14 +664,14 @@ function resizeFx() {
 resizeFx();
 window.addEventListener("resize", resizeFx);
 
-const sparks = Array.from({ length: 48 }, (_, i) => ({
+const sparks = Array.from({ length: 54 }, (_, i) => ({
   x: Math.random() * 1400,
   y: Math.random() * 640,
-  r: 1 + Math.random() * 2.1,
-  vy: 0.25 + Math.random() * 0.65,
-  vx: (Math.random() - 0.5) * 0.28,
-  col: i % 3 === 0 ? "#A78BFA" : "#00E676",
-  a: 0.2 + Math.random() * 0.55,
+  r: 1 + Math.random() * 2.2,
+  vy: 0.32 + Math.random() * 0.8,
+  vx: (Math.random() - 0.5) * 0.32,
+  col: i % 2 === 0 ? "#00E676" : "#A78BFA",
+  a: 0.22 + Math.random() * 0.58,
 }));
 
 function frame() {
@@ -651,7 +685,7 @@ function frame() {
     ctx.fillStyle = s.col;
     ctx.globalAlpha = s.a;
     ctx.shadowColor = s.col;
-    ctx.shadowBlur = 9;
+    ctx.shadowBlur = 10;
     ctx.fill();
     ctx.restore();
   });
@@ -667,8 +701,8 @@ requestAnimationFrame(frame);
 def render_home_screen(height: int = 635):
     uri = _load_center_image_data_uri()
     if uri:
-        img_html = f'<img src="{uri}" alt="DOOM - BACHALE centerpiece" />'
+        img_html = f'<img src="{uri}" alt="DOOM - BACHALE Ace Card" />'
     else:
-        img_html = '<div class="hub-fallback">Save your image as<br/><b>assets/center_card.jpg</b></div>'
+        img_html = '<div class="ace-fallback">Save your image as<br/><b>assets/center_card.jpg</b></div>'
     html = _HOME_HTML.replace("__CENTER_IMAGE__", img_html)
     components.html(html, height=height, scrolling=False)
