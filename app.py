@@ -138,11 +138,11 @@ st.markdown(
         gap: 0px; margin-top: -22px; margin-bottom: 12px;
     }
     .doom-logo-img {
-        height: 132px; width: auto;
+        height: 196px; width: auto;
         display: block;
         mix-blend-mode: lighten;
-        margin-left: -36px;
-        margin-bottom: -18px;
+        margin-left: -52px;
+        margin-bottom: -28px;
         pointer-events: none;
     }
     .sim-pill {
@@ -183,7 +183,7 @@ st.markdown(
         padding: 11px 16px; border-radius: 10px;
         text-align: center; letter-spacing: 0.1em;
         border: 1px solid; text-transform: uppercase;
-        margin-top: 38px;
+        margin-top: 72px;
     }
     .defcon-safe  { background: rgba(52,211,153,0.10); color: #34D399; border-color: rgba(52,211,153,0.5); box-shadow: 0 0 14px rgba(52,211,153,0.16); }
     .defcon-alert { background: rgba(255,42,75,0.16); color: #FF4D6A; border-color: rgba(255,42,75,0.82); animation: doomPulse 1.3s ease-in-out infinite; }
