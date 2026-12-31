@@ -128,10 +128,10 @@ def toggle_theme():
     st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
 
 if st.session_state.view == "home":
-    home_bg = "#F4F2FA" if IS_LIGHT else "#000000"
-    inp_bg = "#FFFFFF" if IS_LIGHT else "#07050E"
-    inp_fg = "#130E24" if IS_LIGHT else "#F5F3FF"
-    inp_bd = "rgba(109, 40, 217, 0.40)" if IS_LIGHT else "rgba(196, 181, 253, 0.48)"
+    home_bg = "#C8D3CC" if IS_LIGHT else "#000000"
+    inp_bg = "#E8EEEA" if IS_LIGHT else "#07050E"
+    inp_fg = "#0C1712" if IS_LIGHT else "#F5F3FF"
+    inp_bd = "#7E9488" if IS_LIGHT else "rgba(196, 181, 253, 0.48)"
     st.markdown(
         f"""
         <style>
@@ -158,9 +158,9 @@ if st.session_state.view == "home":
             font-size: 0.86rem !important; font-weight: 700 !important;
             border-radius: 10px !important;
             padding: 0.72rem 1rem !important;
-            background: {'#FFFFFF' if IS_LIGHT else '#0B0814'} !important;
-            color: {'#4C1D95' if IS_LIGHT else '#F5F3FF'} !important;
-            border: 1px solid {'#C4B5FD' if IS_LIGHT else 'rgba(196,181,253,0.42)'} !important;
+            background: {'#E8EEEA' if IS_LIGHT else '#0B0814'} !important;
+            color: {'#0C1712' if IS_LIGHT else '#F5F3FF'} !important;
+            border: 1px solid {'#7E9488' if IS_LIGHT else 'rgba(196,181,253,0.42)'} !important;
         }}
         div.stButton > button[kind="primary"] {{
             font-family: Consolas, 'Courier New', monospace !important;
@@ -168,9 +168,9 @@ if st.session_state.view == "home":
             font-weight: 800 !important;
             letter-spacing: 0.14em !important;
             padding: 0.72rem 1.8rem !important;
-            background: {'linear-gradient(90deg, #059669, #6D28D9)' if IS_LIGHT else 'linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD)'} !important;
+            background: {'linear-gradient(90deg, #047857, #4C1D95)' if IS_LIGHT else 'linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD)'} !important;
             color: {'#FFFFFF' if IS_LIGHT else '#05030A'} !important;
-            border: 1px solid {'#4C1D95' if IS_LIGHT else '#E9D5FF'} !important;
+            border: 1px solid {'#0C1712' if IS_LIGHT else '#E9D5FF'} !important;
             border-radius: 10px !important;
             box-shadow: 0 0 22px rgba(109, 40, 217, 0.35) !important;
         }}
@@ -197,7 +197,7 @@ if st.session_state.view == "home":
             st.rerun()
     with theme_col:
         st.button(
-            "🌙 DARK" if IS_LIGHT else "☀ LIGHT",
+            "🌙 OBSIDIAN" if IS_LIGHT else "⚙ STEEL",
             on_click=toggle_theme,
             use_container_width=True,
         )
@@ -420,85 +420,102 @@ if IS_LIGHT:
     st.markdown(
         """
         <style>
-        /* High-Contrast Light Mode: Pearl + White Cards + Royal Violet + Deep Emerald */
-        .stApp { background: #F4F2FA !important; color: #130E24 !important; }
+        /* Brushed Sage-Titanium Steel Mode — zero stark white! */
+        .stApp { background: linear-gradient(160deg, #D3DCD6 0%, #BFCCC4 100%) !important; color: #0C1712 !important; }
         section[data-testid="stSidebar"] {
-            background: #FFFFFF !important;
-            border-right: 1px solid #DDD6FE !important;
-            box-shadow: 4px 0 22px rgba(19, 14, 36, 0.08) !important;
+            background: #B8C6BE !important;
+            border-right: 1px solid #8FA297 !important;
+            box-shadow: 4px 0 22px rgba(12, 23, 18, 0.14) !important;
         }
         h1, h2, h3, h4, p, span, div[data-testid="stMarkdownContainer"] {
-            color: #130E24;
+            color: #0C1712;
         }
         .sb-emblem-wrap {
             background: #05030A !important;
             border-radius: 14px !important;
             padding: 12px 10px 14px 10px !important;
-            border: 1.5px solid #6D28D9 !important;
-            box-shadow: 0 8px 22px rgba(19, 14, 36, 0.18) !important;
+            border: 1.5px solid #4C1D95 !important;
+            box-shadow: 0 8px 22px rgba(12, 23, 18, 0.28) !important;
         }
         .sb-heading { color: #F5F3FF !important; }
         .sb-operator { background: #0E0A1B !important; color: #EDE9FE !important; border-color: #7C3AED !important; }
-        .sb-mode { background: #ECFDF5 !important; color: #047857 !important; border-color: #6EE7B7 !important; }
-        section[data-testid="stSidebar"] label p { color: #4C1D95 !important; }
+        .sb-mode { background: #0C1712 !important; color: #34D399 !important; border-color: #047857 !important; }
+        section[data-testid="stSidebar"] label p { color: #16261E !important; }
         section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
-            background: #F9F7FD !important; border: 1px solid #C4B5FD !important; color: #130E24 !important;
+            background: #E8EEEA !important; border: 1px solid #7E9488 !important; color: #0C1712 !important;
         }
-        .sim-pill { background: #ECFDF5 !important; color: #047857 !important; border-color: #34D399 !important; }
-        .step-pill { background: #FFFFFF !important; color: #6B6287 !important; border-color: #DDD6FE !important; }
+        .sim-pill { background: #0C1712 !important; color: #34D399 !important; border-color: #047857 !important; }
+        .step-pill { background: #E3EAE6 !important; color: #3A4D43 !important; border-color: #9FB0A7 !important; }
         .step-on {
             color: #FFFFFF !important;
-            background: linear-gradient(90deg, #059669, #6D28D9) !important;
-            border-color: #5B21B6 !important;
-            box-shadow: 0 4px 14px rgba(109, 40, 217, 0.25) !important;
+            background: linear-gradient(90deg, #047857, #4C1D95) !important;
+            border-color: #0C1712 !important;
+            box-shadow: 0 4px 14px rgba(12, 23, 18, 0.22) !important;
         }
-        .step-done { background: #ECFDF5 !important; color: #047857 !important; border-color: #34D399 !important; }
-        .defcon-safe { background: #ECFDF5 !important; color: #047857 !important; border-color: #10B981 !important; box-shadow: none !important; }
-        .defcon-alert { background: #FEF2F2 !important; color: #B91C1C !important; border-color: #DC2626 !important; }
-        .defcon-decoy { background: #ECFEFF !important; color: #0E7490 !important; border-color: #06B6D4 !important; }
-        .defcon-warn { background: #FFFBEB !important; color: #B45309 !important; border-color: #F59E0B !important; }
+        .step-done { background: #CBE0D5 !important; color: #064E3B !important; border-color: #047857 !important; }
+        .defcon-safe { background: #CBE0D5 !important; color: #064E3B !important; border-color: #047857 !important; box-shadow: none !important; }
+        .defcon-alert { background: #F5D5DC !important; color: #991B1B !important; border-color: #B91C1C !important; }
+        .defcon-decoy { background: #CBE4EA !important; color: #155E75 !important; border-color: #0E7490 !important; }
+        .defcon-warn { background: #EFE4C8 !important; color: #92400E !important; border-color: #B45309 !important; }
         div[data-testid="stMetric"] {
-            background: #FFFFFF !important;
-            border: 1px solid #DDD6FE !important;
-            border-top: 3px solid #6D28D9 !important;
-            box-shadow: 0 6px 18px rgba(19, 14, 36, 0.06) !important;
+            background: #E8EEEA !important;
+            border: 1px solid #9FB0A7 !important;
+            border-top: 3px solid #4C1D95 !important;
+            box-shadow: 0 6px 18px rgba(12, 23, 18, 0.10) !important;
         }
-        div[data-testid="stMetric"] label { color: #5B21B6 !important; }
-        div[data-testid="stMetricValue"] { color: #130E24 !important; }
+        div[data-testid="stMetric"] label { color: #37206B !important; }
+        div[data-testid="stMetricValue"] { color: #0C1712 !important; }
         .timeline-card {
-            background: #FFFFFF !important;
-            border: 1px solid #DDD6FE !important;
-            border-top: 3px solid #6D28D9 !important;
-            box-shadow: 0 8px 20px rgba(19, 14, 36, 0.07) !important;
+            background: #E8EEEA !important;
+            border: 1px solid #9FB0A7 !important;
+            border-top: 3px solid #4C1D95 !important;
+            box-shadow: 0 8px 20px rgba(12, 23, 18, 0.11) !important;
         }
         .timeline-rec {
-            background: #ECFDF5 !important;
-            border: 1.8px solid #059669 !important;
-            border-top: 3px solid #059669 !important;
-            box-shadow: 0 8px 24px rgba(5, 150, 105, 0.16) !important;
+            background: #CFE2D8 !important;
+            border: 1.8px solid #047857 !important;
+            border-top: 3px solid #047857 !important;
+            box-shadow: 0 8px 24px rgba(4, 120, 87, 0.20) !important;
         }
-        .tc-title { color: #130E24 !important; }
-        .tc-badge { background: #059669 !important; color: #FFFFFF !important; }
-        .tc-badge-muted { color: #5B21B6 !important; border-color: #C4B5FD !important; }
-        .tc-meta { color: #3B3259 !important; }
-        .tc-note { color: #564B78 !important; }
-        .risk-bar-bg { background: rgba(19, 14, 36, 0.09) !important; }
-        .kc-step { background: #FFFFFF !important; color: #6B6287 !important; border-color: #DDD6FE !important; }
-        .kc-active { background: #FEF2F2 !important; color: #B91C1C !important; border-color: #DC2626 !important; }
-        .kc-safe { background: #ECFDF5 !important; color: #047857 !important; border-color: #10B981 !important; }
+        .tc-title { color: #0C1712 !important; }
+        .tc-badge { background: #047857 !important; color: #FFFFFF !important; }
+        .tc-badge-muted { color: #37206B !important; border-color: #8CA095 !important; }
+        .tc-meta { color: #1E3128 !important; }
+        .tc-note { color: #35493F !important; }
+        .risk-bar-bg { background: rgba(12, 23, 18, 0.14) !important; }
+        .kc-step { background: #E3EAE6 !important; color: #3A4D43 !important; border-color: #9FB0A7 !important; }
+        .kc-active { background: #F5D5DC !important; color: #991B1B !important; border-color: #B91C1C !important; }
+        .kc-safe { background: #CBE0D5 !important; color: #064E3B !important; border-color: #047857 !important; }
         div.stButton > button {
-            background: #FFFFFF !important; color: #4C1D95 !important;
-            border: 1px solid #C4B5FD !important;
+            background: #E8EEEA !important; color: #0C1712 !important;
+            border: 1px solid #7E9488 !important;
         }
         div.stButton > button[kind="primary"] {
-            background: linear-gradient(90deg, #059669, #6D28D9) !important;
+            background: linear-gradient(90deg, #047857, #4C1D95) !important;
             color: #FFFFFF !important; border: none !important;
         }
-        hr { border-color: #DDD6FE !important; }
+        hr { border-color: #96A89E !important; }
         div[data-testid="stExpander"] {
-            background: #FFFFFF !important;
-            border: 1px solid #DDD6FE !important;
+            background: #E8EEEA !important;
+            border: 1px solid #9FB0A7 !important;
             border-radius: 10px !important;
+        }
+        div[data-testid="stExpander"] summary,
+        div[data-testid="stExpander"] summary p,
+        div[data-testid="stExpander"] summary svg {
+            color: #0C1712 !important;
+            fill: #0C1712 !important;
+        }
+        div[data-testid="stCaptionContainer"],
+        div[data-testid="stCaptionContainer"] p,
+        label p {
+            color: #2B3E35 !important;
+        }
+        div[data-testid="stTable"] table,
+        div[data-testid="stTable"] th,
+        div[data-testid="stTable"] td {
+            color: #0C1712 !important;
+            border-color: #9FB0A7 !important;
         }
         </style>
         """,
@@ -852,7 +869,7 @@ with st.sidebar:
     st.markdown(f"<div class='sb-mode'>MODE: {mode_lbl}</div>", unsafe_allow_html=True)
     st.divider()
     st.button(
-        "🌙 DARK MODE" if IS_LIGHT else "☀ LIGHT MODE",
+        "🌙 OBSIDIAN MODE" if IS_LIGHT else "⚙ STEEL MODE",
         on_click=toggle_theme,
         use_container_width=True,
     )

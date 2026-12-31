@@ -32,20 +32,20 @@ _HTML_TEMPLATE = """
     box-shadow: inset 0 0 42px rgba(0, 229, 255, 0.12), 0 0 22px rgba(0, 229, 255, 0.22);
   }
   .wrap.light {
-    background: #FFFFFF;
-    border-color: #DDD6FE;
-    box-shadow: 0 10px 28px rgba(19, 14, 36, 0.10);
+    background: linear-gradient(155deg, #DCE4DF 0%, #CBD5CF 100%);
+    border-color: #8CA095;
+    box-shadow: 0 10px 28px rgba(12, 23, 18, 0.14);
   }
-  .wrap.light .corner { border-color: rgba(109, 40, 217, 0.55); }
+  .wrap.light .corner { border-color: rgba(76, 29, 149, 0.58); }
   .wrap.light .top-pill {
-    color: #5B21B6; background: #F4F2FA; border-color: #C4B5FD;
+    color: #0C1712; background: #E8EEEA; border-color: #8CA095;
   }
   .wrap.light .legend {
-    color: #362C54; background: rgba(255, 255, 255, 0.94); border-color: #DDD6FE;
+    color: #1B2C23; background: rgba(232, 238, 234, 0.96); border-color: #9FB0A7;
   }
   .wrap.light .tip {
-    background: #FFFFFF; color: #130E24; border-color: #7C3AED;
-    box-shadow: 0 8px 24px rgba(19, 14, 36, 0.16);
+    background: #0C1712; color: #F5F3FF; border-color: #34D399;
+    box-shadow: 0 8px 24px rgba(12, 23, 18, 0.30);
   }
   canvas { width: 100%; height: 100%; display: block; }
   .corner {
@@ -395,7 +395,7 @@ function draw(time) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(nx, ny, r, 0, Math.PI * 2);
-    ctx.fillStyle = IS_LIGHT ? '#FFFFFF' : '#07050E';
+    ctx.fillStyle = IS_LIGHT ? '#EBF0ED' : '#07050E';
     ctx.fill();
     ctx.lineWidth = hovered && hovered.id === n.id ? 3.4 : 2.6;
     ctx.strokeStyle = n.color;
@@ -435,7 +435,7 @@ function draw(time) {
       ctx.font = 'bold 9px Consolas, monospace';
       const tw = ctx.measureText(label).width + 10;
       roundRect(nx - tw / 2, ny + r + 5, tw, 15, 4);
-      ctx.fillStyle = IS_LIGHT ? '#FFFFFF' : '#0A0812'; ctx.fill();
+      ctx.fillStyle = IS_LIGHT ? '#EBF0ED' : '#0A0812'; ctx.fill();
       ctx.strokeStyle = n.color; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = n.color;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
