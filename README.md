@@ -9,9 +9,8 @@ Most dashboards stop at **"attack detected."** **DOOM — BACHALO** shows what h
 
 ## Live Links
 
-- **Live App:** [https://doom-bachale.streamlit.app/](https://doom-bachale.streamlit.app/)
+- **Live App:** [https://doom-bachale.streamlit.app/](https://doom-bachale.streamlit.app/) ( if asleep, click "Yes, get this app back up!" (takes ~30–60s to wake))
 - **Source Code:** [https://github.com/kanishkamehlawat/DOOM](https://github.com/kanishkamehlawat/DOOM)
-- **Backup Demo Video:** `[ADD_DEMO_VIDEO_LINK_HERE]`
 
 > **Note for Reviewers:** The live app is hosted on **Streamlit Community Cloud**. If it appears asleep due to inactivity, click **"Yes, get this app back up!"** and wait **~30–60 seconds** for it to wake up. All network traffic and defensive actions inside the simulator are simulated for safe demonstration (you can also upload your own traffic logs via the CSV scanner).
 
