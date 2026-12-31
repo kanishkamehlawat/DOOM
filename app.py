@@ -12,6 +12,9 @@ from radar_canvas import render_doomsday_radar
 import home_screen
 importlib.reload(home_screen)
 from home_screen import render_home_screen
+import doom_figure
+importlib.reload(doom_figure)
+from doom_figure import render_doom_figure
 
 # ------------------------------------------------------------------
 # Auto-detect custom logo (PNG / JPG / WEBP)
@@ -102,6 +105,9 @@ if st.session_state.view == "home":
             st.session_state.log.insert(0, f"[{ts}] ACCESS // Operator {op} entered Command Center.")
             st.session_state.view = "dashboard"
             st.rerun()
+    _, fig_col, _ = st.columns([1.4, 2.0, 1.4])
+    with fig_col:
+        render_doom_figure(mode="power", height=290)
     st.stop()
 
 # ------------------------------------------------------------------
@@ -226,11 +232,11 @@ st.markdown(
     }
     .defcon-pill {
         font-family: Consolas, 'Courier New', monospace;
-        font-size: 0.80rem; font-weight: 700;
-        padding: 11px 16px; border-radius: 10px;
+        font-size: 0.78rem; font-weight: 700;
+        padding: 8px 14px; border-radius: 10px;
         text-align: center; letter-spacing: 0.1em;
         border: 1px solid; text-transform: uppercase;
-        margin-top: 72px;
+        margin-top: 6px;
     }
     .defcon-safe  { background: rgba(52,211,153,0.10); color: #34D399; border-color: rgba(52,211,153,0.5); box-shadow: 0 0 14px rgba(52,211,153,0.16); }
     .defcon-alert { background: rgba(255,42,75,0.16); color: #FF4D6A; border-color: rgba(255,42,75,0.82); animation: doomPulse 1.3s ease-in-out infinite; }
@@ -598,7 +604,7 @@ elif detected:
 else:
     defcon_text, defcon_cls = "SYSTEM CLEAR", "defcon-safe"
 
-h1, h2 = st.columns([8.5, 3.0])
+h1, h2 = st.columns([7.4, 3.6])
 with h1:
     doom_badge_html = (
         f"<img class='doom-logo-img' src='{DOOM_HEADER_URI}' alt='DOOM' />"
@@ -615,6 +621,12 @@ with h1:
         unsafe_allow_html=True,
     )
 with h2:
+    fig_mode = (
+        "decoy" if action == "honeypot"
+        else "distress" if (detected and action != "isolate")
+        else "power"
+    )
+    render_doom_figure(mode=fig_mode, height=176)
     st.markdown(f"<div class='defcon-pill {defcon_cls}'>{defcon_text}</div>", unsafe_allow_html=True)
 
 # Easy 3-step visual flow guide
