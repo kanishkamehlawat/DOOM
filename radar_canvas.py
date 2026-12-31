@@ -76,7 +76,7 @@ const hudTag = document.getElementById('hudTag');
 if (DATA.mode === 'alert') wrap.classList.add('alert');
 if (DATA.mode === 'decoy') wrap.classList.add('decoy');
 const activeLinks = DATA.edges.filter(e => !e.cut).length;
-hudTag.textContent = `DOOM // BACHALE  |  MODE: ${DATA.mode.toUpperCase()}  |  ACTIVE LINKS: ${activeLinks}/${DATA.edges.length}`;
+hudTag.textContent = `DOOM // BACHALE  |  SIMULATED NETWORK  |  MODE: ${DATA.mode.toUpperCase()}  |  ACTIVE LINKS: ${activeLinks}/${DATA.edges.length}`;
 
 let W = 900, H = 455, hovered = null;
 function resize() {
@@ -339,7 +339,7 @@ canvas.addEventListener('mousemove', e => {
     tip.style.display = 'block';
     tip.style.left = Math.min(mx + 14, W - 195) + 'px';
     tip.style.top = Math.max(my - 10, 10) + 'px';
-    tip.innerHTML = `<b style="color:${hovered.color}">${hovered.id}</b><br/>STATUS: ${hovered.status}<br/>CRITICALITY: ${hovered.crit}/10<br/>ANOMALY: ${hovered.score.toFixed(2)}`;
+    tip.innerHTML = `<b style="color:${hovered.color}">${hovered.id}</b><br/>STATUS: ${hovered.status}<br/>IMPORTANCE: ${hovered.crit}/10<br/>SUSPICION: ${hovered.score.toFixed(2)}`;
   } else {
     tip.style.display = 'none';
   }

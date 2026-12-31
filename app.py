@@ -56,7 +56,7 @@ if st.session_state.view == "home":
     render_home_screen(height=635)
     _, mid, _ = st.columns([1.2, 1.5, 1.2])
     with mid:
-        if st.button("⚡ ENTER COMMAND CENTER", type="primary", use_container_width=True):
+        if st.button("LAUNCH AN ATTACK", type="primary", use_container_width=True):
             st.session_state.view = "dashboard"
             st.rerun()
     st.stop()
@@ -70,7 +70,7 @@ st.markdown(
     .stApp {
         background:
             radial-gradient(circle at 18% 12%, rgba(0, 230, 118, 0.09), transparent 36%),
-            radial-gradient(circle at 86% 18%, rgba(255, 42, 75, 0.07), transparent 32%),
+            radial-gradient(circle at 86% 18%, rgba(0, 230, 118, 0.05), transparent 32%),
             linear-gradient(180deg, #050A07 0%, #07110C 55%, #040806 100%);
     }
     section[data-testid="stSidebar"] {
@@ -358,10 +358,10 @@ def simulate_timelines(target: str, delay_sec: int, security_priority: float):
     breach_d = {target} if hops < 2 else exposed_now
 
     raw = [
-        ("none", "A // Do Nothing", all_reachable, [], "Lets lateral spread continue uncontested."),
-        ("ratelimit", "B // Block Key Link", breach_b, [], f"Cuts link to {cut_edge[1]} only; partial spread remains." if cut_edge else "No link to cut."),
-        ("isolate", "C // Isolate Node", exposed_now, off_c, f"Halts spread at T+{delay_sec}s; {len(off_c)} node(s) offline."),
-        ("honeypot", "D // Decoy Reroute", breach_d, [], "Zero downtime — diverts attacker to Honeypot." if hops < 2 else "Too late — attack already pivoted ≥2 hops!"),
+        ("none", "Do Nothing", all_reachable, [], "Lets lateral spread continue uncontested."),
+        ("ratelimit", "Block", breach_b, [], f"Cuts link to {cut_edge[1]} only; partial spread remains." if cut_edge else "No link to cut."),
+        ("isolate", "Isolate", exposed_now, off_c, f"Halts spread at T+{delay_sec}s; {len(off_c)} device(s) offline."),
+        ("honeypot", "Decoy", breach_d, [], "0 devices offline — simulates diverting attacker to decoy." if hops < 2 else "Too late — attack already pivoted ≥2 hops!"),
     ]
     results = []
     for key, title, breach, off, note in raw:
@@ -418,20 +418,20 @@ def reset_all():
 with st.sidebar:
     if LOGO_PATH:
         st.image(LOGO_PATH, width=105)
-    st.markdown("### ☣️ COMMAND DECK")
-    st.caption("DOOM // BACHALE • TRACK 1")
+    st.markdown("### 🛡 COMMAND DECK")
+    st.caption("DOOM // BACHALE • SIMULATED TRAFFIC")
     st.divider()
 
-    st.selectbox("TARGET NODE", DEVICES, key="target")
-    st.selectbox("THREAT VECTOR", list(ATTACKS), key="attack_type")
+    st.selectbox("TARGET DEVICE", DEVICES, key="target")
+    st.selectbox("ATTACK TYPE", list(ATTACKS), key="attack_type")
 
     c1, c2 = st.columns(2)
-    c1.button("INJECT", on_click=trigger_attack, use_container_width=True, type="primary")
+    c1.button("LAUNCH ATTACK", on_click=trigger_attack, use_container_width=True, type="primary")
     c2.button("RESET", on_click=reset_all, use_container_width=True)
 
     st.divider()
-    st.markdown("### ⏱ TIMELINE PARAMETERS")
-    delay_sec = st.slider("REACTION DELAY (SEC)", 0, 45, 0, step=15)
+    st.markdown("### ⏱ WHAT-IF CONTROLS")
+    delay_sec = st.slider("WHAT IF WE RESPOND LATE?", 0, 45, 0, step=15, help="Simulated delay (seconds) before responding.")
     sec_priority = st.slider("UPTIME ↔ SECURITY BIAS", 0.0, 1.0, 0.7, step=0.1)
     mode_lbl = "SECURITY-FIRST" if sec_priority >= 0.6 else "BALANCED" if sec_priority >= 0.4 else "UPTIME-FIRST"
     st.caption(f"ACTIVE DOCTRINE: `{mode_lbl}`")
@@ -482,12 +482,12 @@ with h1:
     if LOGO_PATH:
         st.image(LOGO_PATH, width=72)
     else:
-        st.markdown("<div style='font-size:2.8rem;text-align:center;'>☣️</div>", unsafe_allow_html=True)
+        st.markdown("<div style='font-size:2.6rem;text-align:center;'>🛡</div>", unsafe_allow_html=True)
 with h2:
     st.markdown(
         """
         <div class='doom-title'>DOOM <span class='doom-accent'>// BACHALE</span></div>
-        <div class='doom-sub'>Multiverse Threat Containment Protocol &bull; Simulated Telemetry &bull; Pure-Python Isolation Forest</div>
+        <div class='doom-sub'>Cyber Defense Simulator &bull; Test every response before you make it &bull; All traffic is simulated</div>
         """,
         unsafe_allow_html=True,
     )
@@ -498,26 +498,75 @@ st.markdown("<hr/>", unsafe_allow_html=True)
 
 # KPI Strip
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("THREAT STATUS", "LOCKED" if action == "isolate" else "TRAPPED" if action == "honeypot" else "ALERT" if detected else "CLEAR")
-k2.metric("ANOMALY SCORE", f"{attacked_info['score']:.2f}" if attacked_info else "0.45")
-k3.metric("NODES EXPOSED", len(exposed_now) if detected else 0)
-k4.metric("NODES OFFLINE", len(offline_now))
+k1.metric("NETWORK STATUS", "LOCKED" if action == "isolate" else "TRAPPED" if action == "honeypot" else "ALERT" if detected else "CLEAR")
+k2.metric(
+    "SUSPICION SCORE",
+    f"{attacked_info['score']:.2f}" if attacked_info else f"{anomaly_score(NORMAL):.2f}",
+    delta="Alert > 0.62 (or > 3× normal)",
+    delta_color="off",
+)
+k3.metric("DEVICES AT RISK", len(exposed_now) if detected else 0)
+k4.metric("SERVICES OFFLINE", len(offline_now))
 
 # Alert Strip
 if action == "isolate":
-    st.success(f"PROTOCOL EXECUTED — `{attacked}` quarantined. Offline collateral: **{', '.join(sorted(offline_now))}**")
+    st.success(f"ISOLATED — `{attacked}` disconnected. Services offline: **{', '.join(sorted(offline_now))}**")
 elif action == "honeypot":
-    st.info(f"MULTIVERSE DECOY — `{attacked}` attacker traffic diverted to `Decoy Trap` (0 downtime).")
+    st.info(f"DECOY ACTIVE — `{attacked}` attacker traffic simulated as diverted to `Decoy Trap` (0 devices offline).")
 elif action == "ratelimit":
-    st.warning(f"KEY LINK SEVERED — `{st.session_state.cut_edge[0]} ↔ {st.session_state.cut_edge[1]}` blocked.")
+    st.warning(f"BLOCKED LINK — `{st.session_state.cut_edge[0]} ↔ {st.session_state.cut_edge[1]}` cut.")
 elif detected:
     st.error(f"⚠ **{attacked_info['name'].upper()}** on **{attacked}** — {attacked_info['reason']}  |  *Detector: {attacked_info['engine']}*")
-    st.caption("Honest signal: anomaly scores highlight unusual behavior, not proof of breach. Compare timelines before acting.")
+    st.caption("Honest signal: suspicion scores highlight unusual behaviour, not proof of breach. Compare the 4 responses below before acting.")
 else:
-    st.success("Grid stable. All 8 defense nodes operating inside baseline corridor.")
+    st.success("All 8 simulated devices are operating inside normal baseline traffic.")
 
 # ------------------------------------------------------------------
-# 9. Kill-Chain Tracker + 60 FPS Animated Doomsday Radar
+# 9. Response Comparison Cards (Directly below alert)
+# ------------------------------------------------------------------
+if attacked:
+    st.markdown("### ⚖ COMPARE 4 RESPONSES — TEST BEFORE YOU ACT")
+    timelines = simulate_timelines(attacked, delay_sec, sec_priority)
+    cols = st.columns(4)
+    for col, t in zip(cols, timelines):
+        devices_saved = len(DEVICES) - len(t["breach"])
+        services_lost = len(t["offline"])
+        b_pct = int(t["breach_cost"] / TOTAL_CRIT * 100)
+        d_pct = int(t["downtime_cost"] / TOTAL_CRIT * 100)
+        with col:
+            cls = "timeline-card timeline-rec" if t["recommended"] else "timeline-card"
+            badge = "<span class='tc-badge'>★ RECOMMENDED</span>" if t["recommended"] else "<span class='tc-badge-muted'>OPTION</span>"
+            sc_col = "#00E676" if t["recommended"] else "#E6F4EC"
+            st.markdown(
+                f"""
+                <div class='{cls}'>
+                    <div class='tc-title'>{t['title']}</div>
+                    {badge}
+                    <div class='tc-score' style='color:{sc_col};'>{t['risk']}</div>
+                    <div class='tc-meta'>RISK SCORE (lower = better)</div>
+                    <div class='tc-meta'>DEVICES SAVED: <b>{devices_saved}/{len(DEVICES)}</b></div>
+                    <div class='tc-meta'>BREACH IMPACT: <b>{t['breach_cost']}</b> ({len(t['breach'])} at risk)</div>
+                    <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{b_pct}%;background:#FF2A4B;'></div></div>
+                    <div class='tc-meta'>SERVICES LOST: <b>{services_lost}</b> (impact: {t['downtime_cost']})</div>
+                    <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{d_pct}%;background:#F59E0B;'></div></div>
+                    <div class='tc-note'>{t['note']}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+            st.button(
+                "APPLY RESPONSE",
+                key=f"btn_{t['key']}",
+                type="primary" if t["recommended"] else "secondary",
+                use_container_width=True,
+                on_click=apply_timeline,
+                args=(t["key"], t["title"], t["cut_edge"]),
+            )
+else:
+    st.caption("Select a device and attack type in the sidebar, then click **LAUNCH ATTACK** to compare **Do Nothing**, **Block**, **Isolate**, and **Decoy**.")
+
+# ------------------------------------------------------------------
+# 10. Kill-Chain Tracker + Animated Network Map
 # ------------------------------------------------------------------
 kc_stages = ["1 // RECON", "2 // INITIAL ACCESS", "3 // LATERAL MOVE", "4 // EXFILTRATION"]
 active_stage = -1 if not detected else (0 if action in ("isolate", "honeypot") else min(3, 1 + hops))
@@ -544,9 +593,9 @@ def node_status(d: str) -> str:
     if d in offline_now: return "OFFLINE / ISOLATED"
     if action == "honeypot" and d == attacked: return "DIVERTED TO DECOY"
     if detected and d == attacked: return "COMPROMISED"
-    if detected and d in exposed_now and action not in ("isolate", "honeypot"): return "EXPOSED"
-    if detected and d in next_wave: return "AT RISK"
-    return "NOMINAL"
+    if detected and d in exposed_now and action not in ("isolate", "honeypot"): return "AT RISK"
+    if detected and d in next_wave: return "NEXT HOP RISK"
+    return "NORMAL"
 
 radar_mode = "decoy" if action == "honeypot" else ("alert" if (detected and action != "isolate") else "safe")
 radar_payload = {
@@ -575,48 +624,10 @@ radar_payload = {
 }
 render_doomsday_radar(radar_payload, height=470)
 st.markdown(
-    "<div class='legend-bar'>🟢 NOMINAL &nbsp;•&nbsp; 🟡 AT RISK / DIVERTED &nbsp;•&nbsp; 🟠 EXPOSED WAVE &nbsp;•&nbsp; 🔴 COMPROMISED &nbsp;•&nbsp; ⚫ ISOLATED &nbsp;•&nbsp; 💎 DECOY TRAP &nbsp;|&nbsp; NUMBER = CRITICALITY / 10</div>",
+    "<div class='legend-bar'>🟢 NORMAL &nbsp;•&nbsp; 🟡 NEXT HOP / DIVERTED &nbsp;•&nbsp; 🟠 AT RISK &nbsp;•&nbsp; 🔴 COMPROMISED &nbsp;•&nbsp; ⚫ OFFLINE &nbsp;•&nbsp; 💎 DECOY TRAP<br/>"
+    "<b>Circle number (1–10)</b> = Device importance (10 = most critical, e.g. Finance DB &nbsp;|&nbsp; 2 = least critical, e.g. IoT Cam). Simulated traffic only.</div>",
     unsafe_allow_html=True,
 )
-
-# ------------------------------------------------------------------
-# 10. Multiverse Timeline Simulator (Visual Risk Bars)
-# ------------------------------------------------------------------
-if attacked:
-    st.markdown("### 🌌 MULTIVERSE TIMELINE SIMULATOR")
-    timelines = simulate_timelines(attacked, delay_sec, sec_priority)
-    cols = st.columns(4)
-    for col, t in zip(cols, timelines):
-        b_pct = int(t["breach_cost"] / TOTAL_CRIT * 100)
-        d_pct = int(t["downtime_cost"] / TOTAL_CRIT * 100)
-        with col:
-            cls = "timeline-card timeline-rec" if t["recommended"] else "timeline-card"
-            badge = "<span class='tc-badge'>★ RECOMMENDED</span>" if t["recommended"] else "<span class='tc-badge-muted'>ALT TIMELINE</span>"
-            sc_col = "#00E676" if t["recommended"] else "#E6F4EC"
-            st.markdown(
-                f"""
-                <div class='{cls}'>
-                    <div class='tc-title'>{t['title']}</div>
-                    {badge}
-                    <div class='tc-score' style='color:{sc_col};'>{t['risk']}</div>
-                    <div class='tc-meta'>RISK INDEX (lower = better)</div>
-                    <div class='tc-meta'>BREACH IMPACT: <b>{t['breach_cost']}</b> ({len(t['breach'])} nodes)</div>
-                    <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{b_pct}%;background:#FF2A4B;'></div></div>
-                    <div class='tc-meta'>DOWNTIME COST: <b>{t['downtime_cost']}</b> ({len(t['offline'])} offline)</div>
-                    <div class='risk-bar-bg'><div class='risk-bar-fill' style='width:{d_pct}%;background:#F59E0B;'></div></div>
-                    <div class='tc-note'>{t['note']}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            st.button(
-                "EXECUTE TIMELINE",
-                key=f"btn_{t['key']}",
-                type="primary" if t["recommended"] else "secondary",
-                use_container_width=True,
-                on_click=apply_timeline,
-                args=(t["key"], t["title"], t["cut_edge"]),
-            )
 
 # ------------------------------------------------------------------
 # 11. Live Telemetry + Incident Blackbox
@@ -655,4 +666,4 @@ with right:
             use_container_width=True,
         )
     else:
-        st.caption("Awaiting threat signal. Inject an attack from the Command Deck.")
+        st.caption("No incidents yet. Click LAUNCH ATTACK in the sidebar to simulate an attack.")
