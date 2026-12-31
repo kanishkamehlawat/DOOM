@@ -1,4 +1,6 @@
 import base64
+import csv
+import io
 import math
 import os
 import random
@@ -419,6 +421,16 @@ CRIT = {
     "User Portal": 5,
     "IoT Cam": 2,
 }
+RESIST = {
+    "IoT Cam": 0.6,
+    "User Portal": 0.8,
+    "Admin Laptop": 1.0,
+    "API Router": 1.0,
+    "Main Server": 1.3,
+    "Backup Node": 1.4,
+    "Finance DB": 1.5,
+    "Auth Gateway": 1.7,
+}
 TOTAL_CRIT = sum(CRIT.values())
 DEVICES = list(POS)
 LINKS = [
@@ -431,19 +443,43 @@ LINKS = [
     ("Auth Gateway", "Admin Laptop"),
     ("Finance DB", "Backup Node"),
 ]
-G = nx.Graph(LINKS)
+G = nx.Graph()
+for _a, _b in LINKS:
+    G.add_edge(_a, _b, weight=round((RESIST[_a] + RESIST[_b]) / 2.0, 2))
 
 # ------------------------------------------------------------------
-# 2. Traffic profiles
+# 2. Stochastic traffic distributions (no flat hardcoded snapshots!)
 # ------------------------------------------------------------------
 LABELS = ["Requests/sec", "Failed logins", "Data out (MB)"]
 NORMAL = [100, 3, 10]
-ATTACKS = {
-    "DDoS Spike": [900, 3, 12],
-    "Brute Force": [130, 80, 10],
-    "Data Exfiltration": [110, 3, 140],
-    "Stealth Zero-Day": [260, 8, 28],  # every single metric < 3x normal!
+# (mean, std) per metric for realistic noisy telemetry generation
+NORMAL_DIST = [(100, 14), (3.0, 0.9), (10.0, 1.9)]
+ATTACK_DISTS = {
+    "DDoS Spike":        [(920, 120), (3.2, 1.1), (12.5, 2.5)],
+    "Brute Force":       [(132, 18),  (78, 14),   (10.5, 2.2)],
+    "Data Exfiltration": [(112, 16),  (3.1, 1.0), (142, 22)],
+    "Stealth Zero-Day":  [(258, 14),  (7.9, 0.4), (27.5, 1.2)],  # stays <3x per metric
 }
+ATTACKS = {k: [m for m, _ in v] for k, v in ATTACK_DISTS.items()}
+
+def sample_normal(rng: random.Random):
+    return [
+        round(min(185, max(20, rng.gauss(NORMAL_DIST[0][0], NORMAL_DIST[0][1]))), 1),
+        round(min(6.5, max(0.0, rng.gauss(NORMAL_DIST[1][0], NORMAL_DIST[1][1]))), 1),
+        round(min(17.0, max(1.5, rng.gauss(NORMAL_DIST[2][0], NORMAL_DIST[2][1]))), 1),
+    ]
+
+def sample_attack(kind_name: str, rng: random.Random):
+    dist = ATTACK_DISTS[kind_name]
+    vals = [round(max(0.5, rng.gauss(m, s)), 1) for m, s in dist]
+    if kind_name == "Stealth Zero-Day":
+        # Keep each individual metric strictly below 3x normal to prove multi-metric ML detection
+        vals = [
+            round(min(285, max(220, vals[0])), 1),
+            round(min(8.6, max(6.8, vals[1])), 1),
+            round(min(28.9, max(24.0, vals[2])), 1),
+        ]
+    return vals
 
 # ------------------------------------------------------------------
 # 3. Pure-Python Isolation Forest (zero sklearn DLL issues)
@@ -514,13 +550,67 @@ def classify_attack(values):
         name, reason, engine = "Normal", "All metrics within baseline range", "Clear"
     return {"anomaly": rule_hit or score > 0.62, "score": score, "name": name, "reason": reason, "engine": engine}
 
+@st.cache_data
+def evaluate_detectors():
+    """Evaluate Isolation Forest vs static 3x rule on a held-out 240-sample labeled test set."""
+    rng = random.Random(999)
+    samples = [(sample_normal(rng), 0, "Normal") for _ in range(120)]
+    for atk_name in ATTACK_DISTS:
+        for _ in range(30):
+            samples.append((sample_attack(atk_name, rng), 1, atk_name))
+
+    def calc_metrics(preds):
+        tp = sum(1 for (_, y, _), p in zip(samples, preds) if y == 1 and p == 1)
+        fp = sum(1 for (_, y, _), p in zip(samples, preds) if y == 0 and p == 1)
+        fn = sum(1 for (_, y, _), p in zip(samples, preds) if y == 1 and p == 0)
+        tn = sum(1 for (_, y, _), p in zip(samples, preds) if y == 0 and p == 0)
+        prec = tp / (tp + fp) if (tp + fp) else 0.0
+        rec = tp / (tp + fn) if (tp + fn) else 0.0
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
+        stealth_hit = sum(1 for (_, _, lbl), p in zip(samples, preds) if lbl == "Stealth Zero-Day" and p == 1)
+        return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "prec": prec, "rec": rec, "f1": f1, "stealth_hit": stealth_hit}
+
+    if_preds = [1 if anomaly_score(x) > 0.62 else 0 for x, _, _ in samples]
+    rule_preds = [1 if max(v / n for v, n in zip(x, NORMAL)) > 3.0 else 0 for x, _, _ in samples]
+    hybrid_preds = [1 if (i == 1 or r == 1) else 0 for i, r in zip(if_preds, rule_preds)]
+    return {
+        "n_total": len(samples),
+        "iforest": calc_metrics(if_preds),
+        "rule": calc_metrics(rule_preds),
+        "hybrid": calc_metrics(hybrid_preds),
+    }
+
+@st.cache_data
+def generate_sample_csv() -> str:
+    rng = random.Random(2026)
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["device", "requests_per_sec", "failed_logins", "data_out_mb"])
+    for _ in range(22):
+        w.writerow([rng.choice(DEVICES)] + sample_normal(rng))
+    for atk in ("DDoS Spike", "Brute Force", "Data Exfiltration", "Stealth Zero-Day"):
+        for _ in range(2):
+            w.writerow([rng.choice(DEVICES)] + sample_attack(atk, rng))
+    return buf.getvalue()
+
 # ------------------------------------------------------------------
-# 4. Graph propagation + Multiverse Timeline Simulator
+# 4. Weighted Dijkstra graph propagation + 4-Response Simulator
 # ------------------------------------------------------------------
-def nodes_within_hops(graph: nx.Graph, source: str, hops: int):
+def nodes_within_budget(graph: nx.Graph, source: str, budget: float):
     if source not in graph:
         return set()
-    return set(nx.single_source_shortest_path_length(graph, source, cutoff=hops).keys())
+    dists = nx.single_source_dijkstra_path_length(graph, source, cutoff=budget, weight="weight")
+    return set(dists.keys())
+
+def critical_attack_path(source: str):
+    if source not in G or source == "Finance DB":
+        return None, 0.0
+    try:
+        path = nx.dijkstra_path(G, source, "Finance DB", weight="weight")
+        cost = nx.dijkstra_path_length(G, source, "Finance DB", weight="weight")
+        return path, round(cost, 2)
+    except nx.NetworkXNoPath:
+        return None, 0.0
 
 def offline_if_isolated(target: str):
     rest = G.copy()
@@ -536,24 +626,26 @@ def highest_crit_edge(target: str):
     return (target, max(nbrs, key=lambda d: CRIT[d])) if nbrs else None
 
 def simulate_timelines(target: str, delay_sec: int, security_priority: float):
-    hops = delay_sec // 15
-    exposed_now = nodes_within_hops(G, target, hops)
-    all_reachable = nodes_within_hops(G, target, 3)
+    # Weighted Dijkstra traversal budget (1.05 cost per 15s delay)
+    budget = (delay_sec / 15.0) * 1.05
+    exposed_now = nodes_within_budget(G, target, budget)
+    all_reachable = nodes_within_budget(G, target, 4.5)
 
     cut_edge = highest_crit_edge(target)
     gb = G.copy()
     if cut_edge:
         gb.remove_edge(*cut_edge)
-    breach_b = exposed_now | nodes_within_hops(gb, target, 1)
+    breach_b = exposed_now | nodes_within_budget(gb, target, 1.35)
 
     off_c = offline_if_isolated(target)
-    breach_d = {target} if hops < 2 else exposed_now
+    hops_eq = delay_sec // 15
+    breach_d = {target} if hops_eq < 2 else exposed_now
 
     raw = [
-        ("none", "Do Nothing", all_reachable, [], "Lets lateral spread continue uncontested."),
+        ("none", "Do Nothing", all_reachable, [], "Lets lateral spread follow lowest-resistance path."),
         ("ratelimit", "Block", breach_b, [], f"Cuts link to {cut_edge[1]} only; partial spread remains." if cut_edge else "No link to cut."),
         ("isolate", "Isolate", exposed_now, off_c, f"Halts spread at T+{delay_sec}s; {len(off_c)} device(s) offline."),
-        ("honeypot", "Decoy", breach_d, [], "0 devices offline — simulates diverting attacker to decoy." if hops < 2 else "Too late — attack already pivoted ≥2 hops!"),
+        ("honeypot", "Decoy", breach_d, [], "0 devices offline — simulates diverting attacker to decoy." if hops_eq < 2 else "Too late — attack already pivoted ≥2 steps!"),
     ]
     results = []
     for key, title, breach, off, note in raw:
@@ -575,21 +667,33 @@ def simulate_timelines(target: str, delay_sec: int, security_priority: float):
 # ------------------------------------------------------------------
 # 5. Session state
 # ------------------------------------------------------------------
+def _fresh_baseline_map():
+    rng = random.Random()
+    return {d: sample_normal(rng) for d in DEVICES}
+
 if "attacked" not in st.session_state:
     st.session_state.attacked = None
     st.session_state.kind = None
     st.session_state.action = None
     st.session_state.cut_edge = None
+    st.session_state.node_samples = _fresh_baseline_map()
+    st.session_state.attack_sample = None
 
 def log_event(msg: str):
     st.session_state.log.insert(0, f"[{datetime.now().strftime('%H:%M:%S')}] {msg}")
 
 def trigger_attack():
+    rng = random.Random()
     st.session_state.attacked = st.session_state.target
     st.session_state.kind = st.session_state.attack_type
     st.session_state.action = None
     st.session_state.cut_edge = None
-    log_event(f"BREACH // {st.session_state.kind} injected on {st.session_state.attacked}")
+    st.session_state.node_samples = {d: sample_normal(rng) for d in DEVICES}
+    st.session_state.attack_sample = sample_attack(st.session_state.kind, rng)
+    log_event(
+        f"BREACH // {st.session_state.kind} on {st.session_state.attacked} "
+        f"({', '.join(f'{v}' for v in st.session_state.attack_sample)})"
+    )
 
 def apply_timeline(action_key: str, title: str, cut_edge=None):
     st.session_state.action = action_key
@@ -601,7 +705,9 @@ def reset_all():
     st.session_state.kind = None
     st.session_state.action = None
     st.session_state.cut_edge = None
-    log_event("RESET // Grid restored to nominal baseline.")
+    st.session_state.node_samples = _fresh_baseline_map()
+    st.session_state.attack_sample = None
+    log_event("RESET // Fresh baseline telemetry generated.")
 
 # ------------------------------------------------------------------
 # 6. Sidebar Command Deck
@@ -651,17 +757,19 @@ def node_traffic(dev: str):
     if action == "isolate" and attacked and dev in offline_if_isolated(attacked):
         return [0, 0, 0]
     if attacked == dev and action not in ("isolate", "honeypot"):
-        return ATTACKS[kind]
-    return NORMAL
+        return st.session_state.attack_sample or ATTACKS[kind]
+    return st.session_state.node_samples.get(dev, NORMAL)
 
 now = node_traffic(watch)
 attacked_info = classify_attack(node_traffic(attacked)) if attacked else None
 detected = bool(attacked and attacked_info["anomaly"])
 
 hops = delay_sec // 15
-exposed_now = nodes_within_hops(G, attacked, hops) if attacked else set()
-next_wave = (nodes_within_hops(G, attacked, hops + 1) - exposed_now) if detected and action != "isolate" else set()
+budget_now = (delay_sec / 15.0) * 1.05
+exposed_now = nodes_within_budget(G, attacked, budget_now) if attacked else set()
+next_wave = (nodes_within_budget(G, attacked, budget_now + 1.1) - exposed_now) if detected and action != "isolate" else set()
 offline_now = set(offline_if_isolated(attacked)) if (attacked and action == "isolate") else set()
+dijk_path, dijk_cost = critical_attack_path(attacked) if detected else (None, 0.0)
 
 # ------------------------------------------------------------------
 # 8. Header Bar: DOOM inside Ace-Card Flame Bubble + BACHALO
@@ -731,7 +839,8 @@ elif action == "honeypot":
 elif action == "ratelimit":
     st.warning(f"Blocked link: `{st.session_state.cut_edge[0]} ↔ {st.session_state.cut_edge[1]}`")
 elif detected:
-    st.error(f"**{attacked_info['name']}** on **{attacked}** — {attacked_info['reason']}")
+    path_note = f"  |  Dijkstra path to Finance DB: `{' → '.join(dijk_path)}` (cost `{dijk_cost}`)" if dijk_path else ""
+    st.error(f"**{attacked_info['name']}** on **{attacked}** — {attacked_info['reason']}{path_note}")
 else:
     st.success("All 8 devices look normal.")
 
@@ -878,3 +987,104 @@ with right:
         )
     else:
         st.caption("No events yet.")
+
+# ------------------------------------------------------------------
+# 12. Technical Depth Expanders: Real CSV Scanner + Live ML Benchmark
+# ------------------------------------------------------------------
+st.markdown("<hr/>", unsafe_allow_html=True)
+exp_csv, exp_ml = st.columns(2)
+
+with exp_csv:
+    with st.expander("📂 Upload Traffic CSV (Batch Anomaly Scanner)"):
+        st.download_button(
+            "Download Sample CSV (30 rows)",
+            data=generate_sample_csv(),
+            file_name="sample_network_traffic.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+        uploaded = st.file_uploader(
+            "CSV columns: requests_per_sec, failed_logins, data_out_mb (optional: device)",
+            type=["csv"],
+            key="csv_upload",
+        )
+        if uploaded is not None:
+            try:
+                text = uploaded.getvalue().decode("utf-8-sig")
+                reader = csv.DictReader(io.StringIO(text))
+                rows = list(reader)
+                flagged = []
+                missed_by_rule = 0
+                for idx, row in enumerate(rows, start=1):
+                    norm_row = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
+                    rps = float(norm_row.get("requests_per_sec") or norm_row.get("rps") or 0)
+                    fl = float(norm_row.get("failed_logins") or 0)
+                    do = float(norm_row.get("data_out_mb") or 0)
+                    dev = norm_row.get("device") or f"Row {idx}"
+                    res = classify_attack([rps, fl, do])
+                    if res["anomaly"]:
+                        if max(rps / NORMAL[0], fl / NORMAL[1], do / NORMAL[2]) <= 3.0:
+                            missed_by_rule += 1
+                        flagged.append({
+                            "Row": idx,
+                            "Device": dev,
+                            "RPS": rps,
+                            "Failed": fl,
+                            "MB Out": do,
+                            "Score": round(res["score"], 2),
+                            "Type": res["name"],
+                        })
+                m1, m2, m3 = st.columns(3)
+                m1.metric("Rows Scanned", len(rows))
+                m2.metric("Anomalies Found", len(flagged))
+                m3.metric("3× Rule Missed", missed_by_rule)
+                if flagged:
+                    st.dataframe(flagged, use_container_width=True, hide_index=True)
+                else:
+                    st.success("All uploaded rows fall within normal baseline.")
+            except Exception as err:
+                st.error(f"Could not parse CSV: {err}")
+
+with exp_ml:
+    with st.expander("📊 Live Model Benchmark (Hybrid vs IF vs 3× Rule)"):
+        ev = evaluate_detectors()
+        im, rm, hm = ev["iforest"], ev["rule"], ev["hybrid"]
+        st.caption(f"Computed live on a held-out {ev['n_total']}-sample labeled test set (seed 999, separate from training).")
+        st.dataframe(
+            [
+                {
+                    "Detector": "DOOM Hybrid (IF > 0.62 OR 3×)",
+                    "Precision": f"{hm['prec']*100:.1f}%",
+                    "Recall": f"{hm['rec']*100:.1f}%",
+                    "F1-Score": f"{hm['f1']*100:.1f}%",
+                    "Stealth": f"{hm['stealth_hit']}/30",
+                    "TP/FP/FN/TN": f"{hm['tp']}/{hm['fp']}/{hm['fn']}/{hm['tn']}",
+                },
+                {
+                    "Detector": "Isolation Forest alone (> 0.62)",
+                    "Precision": f"{im['prec']*100:.1f}%",
+                    "Recall": f"{im['rec']*100:.1f}%",
+                    "F1-Score": f"{im['f1']*100:.1f}%",
+                    "Stealth": f"{im['stealth_hit']}/30",
+                    "TP/FP/FN/TN": f"{im['tp']}/{im['fp']}/{im['fn']}/{im['tn']}",
+                },
+                {
+                    "Detector": "Static 3× Rule alone",
+                    "Precision": f"{rm['prec']*100:.1f}%",
+                    "Recall": f"{rm['rec']*100:.1f}%",
+                    "F1-Score": f"{rm['f1']*100:.1f}%",
+                    "Stealth": f"{rm['stealth_hit']}/30",
+                    "TP/FP/FN/TN": f"{rm['tp']}/{rm['fp']}/{rm['fn']}/{rm['tn']}",
+                },
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
+        st.bar_chart(
+            {
+                "DOOM Hybrid": [round(hm["prec"] * 100, 1), round(hm["rec"] * 100, 1), round(hm["f1"] * 100, 1)],
+                "IF alone (>0.62)": [round(im["prec"] * 100, 1), round(im["rec"] * 100, 1), round(im["f1"] * 100, 1)],
+                "Static 3x Rule": [round(rm["prec"] * 100, 1), round(rm["rec"] * 100, 1), round(rm["f1"] * 100, 1)],
+            },
+            color=["#34D399", "#00E5FF", "#A78BFA"],
+        )
