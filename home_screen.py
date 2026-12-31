@@ -363,6 +363,51 @@ _HOME_HTML = """
   @keyframes spinCW  { from { transform: rotate(0deg); }   to { transform: rotate(360deg); } }
   @keyframes spinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
+  /* Light Mode (Pearl + Royal Violet + Deep Emerald + Obsidian Ace Frame) */
+  .stage.light {
+    background: #F4F2FA;
+    border-color: rgba(109, 40, 217, 0.25);
+    box-shadow: 0 12px 36px rgba(17, 12, 31, 0.12);
+    color: #130E24;
+  }
+  .stage.light .nav {
+    background: #FFFFFF;
+    border-bottom-color: rgba(109, 40, 217, 0.16);
+  }
+  .stage.light .brand { color: #130E24; }
+  .stage.light .dot { background: #059669; box-shadow: 0 0 8px rgba(5, 150, 105, 0.55); }
+  .stage.light .nav-right { color: #4B416B; }
+  .stage.light .nav-right b { color: #6D28D9; }
+  .stage.light .replay-btn {
+    background: #EDE9FE; color: #5B21B6; border-color: #C4B5FD;
+  }
+  .stage.light .corner { border-color: rgba(109, 40, 217, 0.45); }
+  .stage.light .scene-title { color: #130E24; text-shadow: none; }
+  .stage.light .scene-title span { color: #059669; }
+  .stage.light .scene-sub { color: #4B416B; }
+  .stage.light .ace-card {
+    background: #030206;
+    border-radius: 22px;
+    padding: 10px;
+    mix-blend-mode: normal;
+    box-shadow: 0 18px 44px rgba(19, 14, 36, 0.28), 0 0 0 1.5px rgba(109, 40, 217, 0.35);
+  }
+  .stage.light .mcard {
+    background: #FFFFFF;
+    border-color: #DDD6FE;
+    border-top: 2.5px solid #6D28D9;
+    box-shadow: 0 8px 22px rgba(19, 14, 36, 0.08);
+  }
+  .stage.light .mcard.landed:hover {
+    border-color: #6D28D9;
+    box-shadow: 0 12px 26px rgba(109, 40, 217, 0.20);
+  }
+  .stage.light .mc-tag { color: #059669; text-shadow: none; }
+  .stage.light .mc-title { color: #130E24; }
+  .stage.light .mc-desc { color: #4B416B; }
+  .stage.light .sim-foot { color: #5C527A; }
+  .stage.light .trail-line.dealt { opacity: 0.62; }
+
   @media (max-width: 960px) {
     .ace-wrap { width: 210px; height: 278px; }
     .mcard { width: 190px; padding: 9px 11px; }
@@ -370,7 +415,7 @@ _HOME_HTML = """
 </style>
 </head>
 <body>
-<div class="stage" id="stage">
+<div class="stage __THEME__" id="stage">
   <!-- SCREEN 1: 5s ANIMATED DOOM FIGURE + FLAME WORDMARK ONLY -->
   <div id="preloader" class="preloader" title="Click to skip">
     <button id="preSfxBtn" class="pre-sfx-btn" onclick="event.stopPropagation(); togglePreAudio();">🔇 AUDIO</button>
@@ -777,7 +822,7 @@ requestAnimationFrame(frame);
 """
 
 
-def render_home_screen(height: int = 635):
+def render_home_screen(height: int = 635, theme: str = "dark"):
     card_uri = _load_center_image_data_uri()
     fig_uri = _load_uri("assets/doom_figure.jpg", "assets/doom_figure.jpeg", "assets/doom_figure.png", "assets/doom_figure.webp")
     logo_uri = _load_uri("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp")
@@ -792,6 +837,7 @@ def render_home_screen(height: int = 635):
 
     html = (
         _HOME_HTML
+        .replace("__THEME__", "light" if theme == "light" else "")
         .replace("__CENTER_IMAGE__", img_html)
         .replace("__PRE_FIGURE__", pre_fig_html)
         .replace("__PRE_WORDMARK__", pre_wm_html)

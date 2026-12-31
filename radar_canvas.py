@@ -31,6 +31,22 @@ _HTML_TEMPLATE = """
     border-color: rgba(0, 229, 255, 0.65);
     box-shadow: inset 0 0 42px rgba(0, 229, 255, 0.12), 0 0 22px rgba(0, 229, 255, 0.22);
   }
+  .wrap.light {
+    background: #FFFFFF;
+    border-color: #DDD6FE;
+    box-shadow: 0 10px 28px rgba(19, 14, 36, 0.10);
+  }
+  .wrap.light .corner { border-color: rgba(109, 40, 217, 0.55); }
+  .wrap.light .top-pill {
+    color: #5B21B6; background: #F4F2FA; border-color: #C4B5FD;
+  }
+  .wrap.light .legend {
+    color: #362C54; background: rgba(255, 255, 255, 0.94); border-color: #DDD6FE;
+  }
+  .wrap.light .tip {
+    background: #FFFFFF; color: #130E24; border-color: #7C3AED;
+    box-shadow: 0 8px 24px rgba(19, 14, 36, 0.16);
+  }
   canvas { width: 100%; height: 100%; display: block; }
   .corner {
     position: absolute; width: 16px; height: 16px;
@@ -101,6 +117,8 @@ const topPill = document.getElementById('topPill');
 
 if (DATA.mode === 'alert') wrap.classList.add('alert');
 if (DATA.mode === 'decoy') wrap.classList.add('decoy');
+const IS_LIGHT = DATA.theme === 'light';
+if (IS_LIGHT) wrap.classList.add('light');
 const activeLinks = DATA.edges.filter(e => !e.cut).length;
 topPill.textContent = `SIMULATED • ${activeLinks}/${DATA.edges.length} LINKS ACTIVE`;
 
@@ -156,16 +174,18 @@ function roundRect(x, y, w, h, r) {
 
 function drawGridAndZones() {
   ctx.save();
-  // Subtle dark-violet dot matrix background
-  ctx.fillStyle = 'rgba(196, 181, 253, 0.09)';
+  ctx.fillStyle = IS_LIGHT ? 'rgba(109, 40, 217, 0.14)' : 'rgba(196, 181, 253, 0.09)';
   for (let gx = 24; gx < W; gx += 42) {
     for (let gy = 24; gy < H; gy += 42) {
       ctx.fillRect(gx, gy, 1.4, 1.4);
     }
   }
 
-  // 3 Clean Security Zone Panels
-  const zones = [
+  const zones = IS_LIGHT ? [
+    { x1: -3.65, x2: -0.35, label: 'EDGE / ENTRY', col: 'rgba(5, 150, 105, 0.35)', fill: 'rgba(5, 150, 105, 0.05)', txt: '#047857' },
+    { x1: -0.22, x2: 2.75,  label: 'CORE NETWORK', col: 'rgba(109, 40, 217, 0.32)', fill: 'rgba(109, 40, 217, 0.045)', txt: '#5B21B6' },
+    { x1: 3.05,  x2: 4.82,  label: 'CRITICAL DATA', col: 'rgba(217, 119, 6, 0.35)', fill: 'rgba(245, 158, 11, 0.06)', txt: '#B45309' },
+  ] : [
     { x1: -3.65, x2: -0.35, label: 'EDGE / ENTRY', col: 'rgba(52, 211, 153, 0.22)', fill: 'rgba(52, 211, 153, 0.025)', txt: '#6EE7B7' },
     { x1: -0.22, x2: 2.75,  label: 'CORE NETWORK', col: 'rgba(196, 181, 253, 0.22)', fill: 'rgba(167, 139, 250, 0.03)', txt: '#C4B5FD' },
     { x1: 3.05,  x2: 4.82,  label: 'CRITICAL DATA', col: 'rgba(251, 191, 36, 0.24)', fill: 'rgba(251, 191, 36, 0.025)', txt: '#FCD34D' },
@@ -306,7 +326,7 @@ function draw(time) {
       ctx.shadowBlur = 10;
       ctx.lineWidth = 2.8;
     } else {
-      ctx.strokeStyle = 'rgba(196, 181, 253, 0.34)';
+      ctx.strokeStyle = IS_LIGHT ? 'rgba(109, 40, 217, 0.42)' : 'rgba(196, 181, 253, 0.34)';
       ctx.lineWidth = 2.2;
     }
     ctx.stroke();
@@ -375,12 +395,12 @@ function draw(time) {
     ctx.save();
     ctx.beginPath();
     ctx.arc(nx, ny, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#07050E';
+    ctx.fillStyle = IS_LIGHT ? '#FFFFFF' : '#07050E';
     ctx.fill();
     ctx.lineWidth = hovered && hovered.id === n.id ? 3.4 : 2.6;
     ctx.strokeStyle = n.color;
     ctx.shadowColor = n.color;
-    ctx.shadowBlur = hovered && hovered.id === n.id ? 22 : (n.pulse ? 20 : 12);
+    ctx.shadowBlur = hovered && hovered.id === n.id ? 18 : 0;
     ctx.stroke();
     ctx.restore();
 
@@ -390,16 +410,16 @@ function draw(time) {
     const bx = nx + r * 0.72, by = ny - r * 0.72;
     ctx.save();
     ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2);
-    ctx.fillStyle = '#0E0A18'; ctx.fill();
-    ctx.strokeStyle = '#C4B5FD'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.fillStyle = '#F5F3FF';
+    ctx.fillStyle = IS_LIGHT ? '#EDE9FE' : '#0E0A18'; ctx.fill();
+    ctx.strokeStyle = IS_LIGHT ? '#7C3AED' : '#C4B5FD'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = IS_LIGHT ? '#130E24' : '#F5F3FF';
     ctx.font = 'bold 9.5px Consolas, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(n.crit), bx, by + 0.5);
     ctx.restore();
 
     // Device name cleanly above
-    ctx.fillStyle = '#F5F3FF';
+    ctx.fillStyle = IS_LIGHT ? '#130E24' : '#F5F3FF';
     ctx.font = 'bold 11.5px Bahnschrift, Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(n.id, nx, ny - r - 10);
@@ -415,7 +435,7 @@ function draw(time) {
       ctx.font = 'bold 9px Consolas, monospace';
       const tw = ctx.measureText(label).width + 10;
       roundRect(nx - tw / 2, ny + r + 5, tw, 15, 4);
-      ctx.fillStyle = '#0A0812'; ctx.fill();
+      ctx.fillStyle = IS_LIGHT ? '#FFFFFF' : '#0A0812'; ctx.fill();
       ctx.strokeStyle = n.color; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = n.color;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
