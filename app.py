@@ -105,9 +105,6 @@ if st.session_state.view == "home":
             st.session_state.log.insert(0, f"[{ts}] ACCESS // Operator {op} entered Command Center.")
             st.session_state.view = "dashboard"
             st.rerun()
-    _, fig_col, _ = st.columns([1.4, 2.0, 1.4])
-    with fig_col:
-        render_doom_figure(mode="power", height=290)
     st.stop()
 
 # ------------------------------------------------------------------
@@ -604,30 +601,24 @@ elif detected:
 else:
     defcon_text, defcon_cls = "SYSTEM CLEAR", "defcon-safe"
 
-h1, h2 = st.columns([7.4, 3.6])
+h1, h2 = st.columns([8.4, 3.0])
 with h1:
-    doom_badge_html = (
-        f"<img class='doom-logo-img' src='{DOOM_HEADER_URI}' alt='DOOM' />"
-        if DOOM_HEADER_URI
-        else "<span style='font-size:2.8rem;font-weight:900;letter-spacing:0.14em;color:#F5F3FF;'>DOOM</span>"
-    )
-    st.markdown(
-        f"""
-        <div class='flame-header'>
-          {doom_badge_html}
-          <span class='sim-pill'>SIMULATED TRAFFIC</span>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-with h2:
     fig_mode = (
         "decoy" if action == "honeypot"
         else "distress" if (detected and action != "isolate")
         else "power"
     )
-    render_doom_figure(mode=fig_mode, height=176)
-    st.markdown(f"<div class='defcon-pill {defcon_cls}'>{defcon_text}</div>", unsafe_allow_html=True)
+    render_doom_figure(mode=fig_mode, height=224, show_wordmark=True, show_caption=False, borderless=False)
+with h2:
+    st.markdown(
+        f"""
+        <div style='display:flex;flex-direction:column;justify-content:center;gap:10px;height:218px;'>
+          <div class='defcon-pill {defcon_cls}' style='margin-top:0;padding:12px 16px;'>{defcon_text}</div>
+          <div style='text-align:center;'><span class='sim-pill' style='margin:0;'>SIMULATED TRAFFIC</span></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 # Easy 3-step visual flow guide
 s1_cls = "step-done" if attacked else "step-on"

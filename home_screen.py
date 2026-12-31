@@ -11,9 +11,9 @@ _IMAGE_CANDIDATES = (
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-def _load_center_image_data_uri() -> str:
-    for rel_path in _IMAGE_CANDIDATES:
-        path = os.path.join(_BASE_DIR, rel_path)
+def _load_uri(*rels) -> str:
+    for rel in rels:
+        path = os.path.join(_BASE_DIR, rel)
         if os.path.exists(path):
             ext = os.path.splitext(path)[1].lower().lstrip(".")
             mime = "jpeg" if ext in ("jpg", "jpeg") else ext
@@ -21,6 +21,10 @@ def _load_center_image_data_uri() -> str:
                 encoded = base64.b64encode(f.read()).decode("ascii")
             return f"data:image/{mime};base64,{encoded}"
     return ""
+
+
+def _load_center_image_data_uri() -> str:
+    return _load_uri(*_IMAGE_CANDIDATES)
 
 
 _HOME_HTML = """
@@ -63,75 +67,105 @@ _HOME_HTML = """
   .br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
   /* ============================================================
-     SCREEN 1: 5-SECOND ENTRY LOAD SCREEN
+     SCREEN 1: CLEAN 5s LOAD SCREEN (ANIMATED FIGURE + DOOM FLAME)
      ============================================================ */
   .preloader {
     position: absolute; inset: 0; z-index: 40;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    display: flex; align-items: center; justify-content: center;
     background: #000000;
     transition: opacity 0.7s ease, transform 0.7s ease;
     cursor: pointer;
+    overflow: hidden;
   }
   .preloader.hide {
     opacity: 0;
     transform: scale(1.04);
     pointer-events: none;
   }
-  .pre-rings {
-    position: relative; width: 118px; height: 118px;
+  .pre-lockup {
+    position: relative; z-index: 2;
+    display: flex; align-items: flex-end; justify-content: center;
+    height: 480px;
+  }
+  .pre-actor {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 3 / 4.8;
     display: flex; align-items: center; justify-content: center;
-    margin-bottom: 24px;
+    animation: preBreathe 3.4s ease-in-out infinite;
   }
-  .pre-ring-outer {
-    position: absolute; inset: 0; border-radius: 50%;
-    border: 2.5px solid rgba(0, 230, 118, 0.16);
-    border-top-color: #00E676;
-    border-right-color: #A78BFA;
-    animation: spinCW 1.1s linear infinite;
-    box-shadow: 0 0 26px rgba(0, 230, 118, 0.30);
+  @keyframes preBreathe {
+    0%, 100% { transform: translateY(8px) scale(1.0); }
+    50%      { transform: translateY(-6px) scale(1.03); }
   }
-  .pre-ring-inner {
-    position: absolute; inset: 14px; border-radius: 50%;
-    border: 2px solid rgba(167, 139, 250, 0.18);
-    border-bottom-color: #A78BFA;
-    border-left-color: #00E676;
-    animation: spinCCW 0.85s linear infinite;
+  .pre-fig-img {
+    width: 100%; height: 100%;
+    object-fit: cover; object-position: center 22%;
+    clip-path: inset(0 0 8% 0);
+    -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 44%, #000 54%, transparent 98%);
+    mask-image: radial-gradient(ellipse 56% 58% at 50% 44%, #000 54%, transparent 98%);
+    filter: contrast(1.12) saturate(1.16) brightness(0.96);
+    pointer-events: none;
   }
-  .pre-count {
-    font-family: Consolas, 'Courier New', monospace;
-    font-size: 30px; font-weight: 800; color: #EFFBF4;
-    text-shadow: 0 0 16px rgba(0, 230, 118, 0.7);
+  .pre-eye {
+    position: absolute; top: 29.2%; width: 13px; height: 6px; border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 18px 6px #34D399, 0 0 32px 10px rgba(167, 139, 250, 0.6);
+    animation: preEye 2.0s ease-in-out infinite;
   }
-  .pre-title {
-    font-size: 48px; font-weight: 900; letter-spacing: 0.14em; color: #F1F8F4;
-    text-shadow: 0 0 24px rgba(0, 230, 118, 0.50);
+  .pre-eye-l { left: 42.6%; }
+  .pre-eye-r { left: 53.0%; }
+  @keyframes preEye {
+    0%, 100% { opacity: 0.72; transform: scale(0.94); }
+    50%      { opacity: 1;    transform: scale(1.25); }
   }
-  .pre-title span { color: #00E676; }
-  .pre-sub {
-    font-family: Consolas, monospace; font-size: 11.5px; letter-spacing: 0.2em;
-    color: #9BC2AC; margin-top: 6px; text-transform: uppercase;
+  .pre-orb {
+    position: absolute; left: 44%; top: 48%;
+    width: 48px; height: 48px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, #FFFFFF 0%, #34D399 35%, rgba(167, 139, 250, 0.58) 68%, transparent 100%);
+    filter: blur(2.5px);
+    animation: preOrb 1.8s ease-in-out infinite;
   }
-  .pre-status {
-    font-family: Consolas, 'Courier New', monospace;
-    font-size: 12px; letter-spacing: 0.14em; color: #69F0AE;
-    margin-top: 20px; min-height: 18px;
+  @keyframes preOrb {
+    0%, 100% { opacity: 0.58; transform: translate(-50%, -50%) scale(0.86); }
+    50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.32); }
   }
-  .pre-bar-bg {
-    width: 340px; height: 6px; border-radius: 99px;
-    background: rgba(255, 255, 255, 0.08);
-    margin-top: 12px; overflow: hidden;
-    border: 1px solid rgba(0, 230, 118, 0.28);
+  .pre-doom-wm {
+    position: relative; z-index: 4;
+    height: 250px; width: auto;
+    margin-left: -135px;
+    margin-bottom: 18px;
+    mix-blend-mode: lighten;
+    animation: wmFloat 3.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes wmFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-5px); }
+  }
+  .pre-sfx-btn {
+    position: absolute; top: 18px; right: 20px; z-index: 8;
+    cursor: pointer;
+    font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.08em; padding: 6px 12px; border-radius: 999px;
+    background: rgba(10, 7, 18, 0.90); color: #DDD6FE;
+    border: 1px solid rgba(196, 181, 253, 0.45);
+    transition: all 0.2s ease;
+  }
+  .pre-sfx-btn.on {
+    background: linear-gradient(90deg, #34D399, #8B5CF6);
+    color: #05030A; border-color: #E9D5FF;
+  }
+  .pre-line-wrap {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: rgba(255, 255, 255, 0.06); z-index: 6;
   }
   .pre-bar-fill {
     height: 100%; width: 0%;
-    background: linear-gradient(90deg, #00A844, #00E676, #A78BFA);
-    box-shadow: 0 0 12px rgba(0, 230, 118, 0.8);
+    background: linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD);
+    box-shadow: 0 0 14px rgba(167, 139, 250, 0.85);
     transition: width 0.08s linear;
-  }
-  .pre-skip {
-    position: absolute; bottom: 22px;
-    font-family: Consolas, monospace; font-size: 10px;
-    letter-spacing: 0.16em; color: rgba(127, 168, 147, 0.65);
   }
 
   /* ============================================================
@@ -337,18 +371,19 @@ _HOME_HTML = """
 </head>
 <body>
 <div class="stage" id="stage">
-  <!-- SCREEN 1: 5-SECOND ENTRY LOAD SCREEN -->
+  <!-- SCREEN 1: 5s ANIMATED DOOM FIGURE + FLAME WORDMARK ONLY -->
   <div id="preloader" class="preloader" title="Click to skip">
-    <div class="pre-rings">
-      <div class="pre-ring-outer"></div>
-      <div class="pre-ring-inner"></div>
-      <div id="preCount" class="pre-count">5</div>
+    <button id="preSfxBtn" class="pre-sfx-btn" onclick="event.stopPropagation(); togglePreAudio();">🔇 AUDIO</button>
+    <div class="pre-lockup">
+      <div class="pre-actor">
+        __PRE_FIGURE__
+        <div class="pre-eye pre-eye-l"></div>
+        <div class="pre-eye pre-eye-r"></div>
+        <div class="pre-orb"></div>
+      </div>
+      __PRE_WORDMARK__
     </div>
-    <div class="pre-title">DOOM <span>-</span> BACHALE</div>
-    <div class="pre-sub">Cyber Defense Simulator</div>
-    <div id="preStatus" class="pre-status">INITIALIZING NETWORK ENGINE...</div>
-    <div class="pre-bar-bg"><div id="preBar" class="pre-bar-fill"></div></div>
-    <div class="pre-skip">CLICK ANYWHERE TO SKIP</div>
+    <div class="pre-line-wrap"><div id="preBar" class="pre-bar-fill"></div></div>
   </div>
 
   <canvas id="fx"></canvas>
@@ -436,30 +471,62 @@ _HOME_HTML = """
 
 <script>
 // ------------------------------------------------------------------
-// 1. 5-Second Entry Load Screen (click to skip)
+// 1. 5-Second Minimal Entry Load Screen (Figure + DOOM Flame only)
 // ------------------------------------------------------------------
 const preloader = document.getElementById("preloader");
 const preBar = document.getElementById("preBar");
-const preStatus = document.getElementById("preStatus");
-const preCount = document.getElementById("preCount");
+const preSfxBtn = document.getElementById("preSfxBtn");
 
 const DURATION_MS = 5000;
 const TICK_MS = 50;
-const bootSteps = [
-  "INITIALIZING NETWORK ENGINE...",
-  "LOADING ISOLATION FOREST MODEL...",
-  "MAPPING 8 SIMULATED DEVICES...",
-  "PREPARING 4 RESPONSE FUTURES...",
-  "READY."
-];
+let preAudioCtx = null, prePulseTimer = null, prePlaying = false;
+
+function stopPreAudio() {
+  prePlaying = false;
+  if (prePulseTimer) { clearInterval(prePulseTimer); prePulseTimer = null; }
+  if (preAudioCtx) { try { preAudioCtx.close(); } catch (e) {} preAudioCtx = null; }
+  if (preSfxBtn) { preSfxBtn.classList.remove("on"); preSfxBtn.textContent = "🔇 AUDIO"; }
+}
+function togglePreAudio() {
+  if (prePlaying) { stopPreAudio(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  preAudioCtx = new AC();
+  const mg = preAudioCtx.createGain();
+  mg.gain.value = 0.14; mg.connect(preAudioCtx.destination);
+  [55, 82.4, 110].forEach((freq, idx) => {
+    const o = preAudioCtx.createOscillator();
+    const lp = preAudioCtx.createBiquadFilter();
+    const g = preAudioCtx.createGain();
+    o.type = idx === 1 ? "triangle" : "sawtooth";
+    o.frequency.value = freq;
+    lp.type = "lowpass"; lp.frequency.value = idx === 0 ? 130 : 260;
+    g.gain.value = idx === 0 ? 0.55 : 0.16;
+    o.connect(lp); lp.connect(g); g.connect(mg); o.start();
+  });
+  prePulseTimer = setInterval(() => {
+    if (!preAudioCtx) return;
+    const o = preAudioCtx.createOscillator();
+    const g = preAudioCtx.createGain();
+    const t = preAudioCtx.currentTime;
+    o.type = "sine";
+    o.frequency.setValueAtTime(320 + Math.random() * 180, t);
+    o.frequency.exponentialRampToValueAtTime(110, t + 0.22);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+    o.connect(g); g.connect(mg); o.start(t); o.stop(t + 0.25);
+  }, 1600);
+  prePlaying = true;
+  preSfxBtn.classList.add("on");
+  preSfxBtn.textContent = "🔊 POWER ON";
+}
 
 let elapsed = 0, preDone = false;
 function finishPreloader() {
   if (preDone) return;
   preDone = true;
   preBar.style.width = "100%";
-  preCount.textContent = "0";
-  preStatus.textContent = "READY.";
+  stopPreAudio();
   setTimeout(() => {
     preloader.classList.add("hide");
     dealCardsFromAce();
@@ -470,10 +537,7 @@ preloader.addEventListener("click", finishPreloader);
 const bootTimer = setInterval(() => {
   if (preDone) { clearInterval(bootTimer); return; }
   elapsed += TICK_MS;
-  const pct = Math.min(100, (elapsed / DURATION_MS) * 100);
-  preBar.style.width = pct + "%";
-  preCount.textContent = String(Math.max(1, Math.ceil((DURATION_MS - elapsed) / 1000)));
-  preStatus.textContent = bootSteps[Math.min(4, Math.floor((pct / 100) * 5))];
+  preBar.style.width = Math.min(100, (elapsed / DURATION_MS) * 100) + "%";
   if (elapsed >= DURATION_MS) {
     clearInterval(bootTimer);
     finishPreloader();
@@ -662,10 +726,22 @@ requestAnimationFrame(frame);
 
 
 def render_home_screen(height: int = 635):
-    uri = _load_center_image_data_uri()
-    if uri:
-        img_html = f'<img src="{uri}" alt="DOOM - BACHALE Ace Card" />'
-    else:
-        img_html = '<div class="ace-fallback">Save your image as<br/><b>assets/center_card.jpg</b></div>'
-    html = _HOME_HTML.replace("__CENTER_IMAGE__", img_html)
+    card_uri = _load_center_image_data_uri()
+    fig_uri = _load_uri("assets/doom_figure.jpg", "assets/doom_figure.jpeg", "assets/doom_figure.png", "assets/doom_figure.webp")
+    logo_uri = _load_uri("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp")
+
+    img_html = (
+        f'<img src="{card_uri}" alt="DOOM - BACHALE Ace Card" />'
+        if card_uri
+        else '<div class="ace-fallback">Save your image as<br/><b>assets/center_card.jpg</b></div>'
+    )
+    pre_fig_html = f'<img class="pre-fig-img" src="{fig_uri}" alt="DOOM figure" />' if fig_uri else ""
+    pre_wm_html = f'<img class="pre-doom-wm" src="{logo_uri}" alt="DOOM" />' if logo_uri else ""
+
+    html = (
+        _HOME_HTML
+        .replace("__CENTER_IMAGE__", img_html)
+        .replace("__PRE_FIGURE__", pre_fig_html)
+        .replace("__PRE_WORDMARK__", pre_wm_html)
+    )
     components.html(html, height=height, scrolling=False)

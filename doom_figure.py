@@ -6,8 +6,8 @@ import streamlit.components.v1 as components
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
-def _load_figure_uri() -> str:
-    for rel in ("assets/doom_figure.jpg", "assets/doom_figure.jpeg", "assets/doom_figure.png", "assets/doom_figure.webp"):
+def _load_uri(*rels) -> str:
+    for rel in rels:
         full = os.path.join(_BASE_DIR, rel)
         if os.path.exists(full):
             ext = os.path.splitext(full)[1].lower().lstrip(".")
@@ -35,12 +35,12 @@ _FIGURE_HTML = """
     width: 100%; height: __HEIGHT__px;
     border-radius: 14px;
     background: #000000;
-    border: 1px solid rgba(196, 181, 253, 0.25);
+    border: 1px solid rgba(196, 181, 253, 0.22);
     overflow: hidden;
     display: flex; align-items: center; justify-content: center;
   }
   .fig-stage.power {
-    border-color: rgba(52, 211, 153, 0.36);
+    border-color: rgba(52, 211, 153, 0.30);
     box-shadow: inset 0 0 42px rgba(52, 211, 153, 0.08), 0 0 24px rgba(139, 92, 246, 0.14);
   }
   .fig-stage.distress {
@@ -52,6 +52,11 @@ _FIGURE_HTML = """
     border-color: rgba(0, 229, 255, 0.58);
     box-shadow: inset 0 0 44px rgba(0, 229, 255, 0.14), 0 0 24px rgba(0, 229, 255, 0.22);
   }
+  .fig-stage.borderless {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
   @keyframes stageShake {
     0%   { transform: translate(0px, 0px); }
     25%  { transform: translate(-1.5px, 1px); }
@@ -60,29 +65,34 @@ _FIGURE_HTML = """
     100% { transform: translate(1px, 1px); }
   }
 
-  /* Moving character wrapper (breathing + 3D cursor parallax) */
+  /* Main lockup: Figure + overlapping floating DOOM flame wordmark */
+  .lockup {
+    position: relative; z-index: 3;
+    display: flex; align-items: flex-end; justify-content: center;
+    height: 100%;
+    padding: 0 20px;
+  }
+
   .actor {
     position: relative;
-    height: 108%;
+    height: 112%;
     aspect-ratio: 3 / 4.8;
     display: flex; align-items: center; justify-content: center;
-    transform-style: preserve-3d;
     animation: breathePower 3.8s ease-in-out infinite;
-    transition: transform 0.12s ease-out;
+    transition: margin 0.12s ease-out;
   }
   .fig-stage.distress .actor {
     animation: breatheDistress 0.65s ease-in-out infinite;
   }
   @keyframes breathePower {
-    0%, 100% { transform: translateY(6px) scale(1.0); }
-    50%      { transform: translateY(-4px) scale(1.03); }
+    0%, 100% { transform: translateY(10px) scale(1.0); }
+    50%      { transform: translateY(0px) scale(1.03); }
   }
   @keyframes breatheDistress {
-    0%, 100% { transform: translateY(2px) scale(1.03) rotate(-1deg); }
-    50%      { transform: translateY(-3px) scale(1.06) rotate(1.2deg); }
+    0%, 100% { transform: translateY(6px) scale(1.03) rotate(-1deg); }
+    50%      { transform: translateY(1px) scale(1.06) rotate(1.2deg); }
   }
 
-  /* Reference figure image — cropped cleanly off bottom black bar + feathered edge melt */
   .fig-img {
     width: 100%; height: 100%;
     object-fit: cover;
@@ -90,12 +100,11 @@ _FIGURE_HTML = """
     clip-path: inset(0 0 8% 0);
     -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 44%, #000 54%, transparent 98%);
     mask-image: radial-gradient(ellipse 56% 58% at 50% 44%, #000 54%, transparent 98%);
-    filter: contrast(1.12) saturate(1.15) brightness(0.95);
+    filter: contrast(1.12) saturate(1.15) brightness(0.96);
     transition: filter 0.35s ease;
     pointer-events: none;
   }
   .fig-stage.distress .fig-img {
-    /* Shift emerald energy into tense crimson overload */
     filter: hue-rotate(-135deg) saturate(1.75) contrast(1.28) brightness(1.06);
     animation: glitchFlash 1.4s steps(2, end) infinite;
   }
@@ -109,10 +118,9 @@ _FIGURE_HTML = """
     96% { opacity: 0.80; }
   }
 
-  /* Glowing eye flares synced to figure face position */
   .eye-glow {
     position: absolute;
-    top: 29.2%; width: 11px; height: 5px; border-radius: 50%;
+    top: 29.2%; width: 10px; height: 4.5px; border-radius: 50%;
     background: #34D399;
     box-shadow: 0 0 14px 4px #34D399, 0 0 26px 8px rgba(167, 139, 250, 0.55);
     animation: eyePulse 2.2s ease-in-out infinite;
@@ -138,7 +146,6 @@ _FIGURE_HTML = """
     50%      { opacity: 1;   transform: scale(1.45); }
   }
 
-  /* Raised gauntlet energy orb */
   .gauntlet-orb {
     position: absolute;
     left: 44%; top: 48%;
@@ -165,20 +172,41 @@ _FIGURE_HTML = """
     50%      { opacity: 1;    transform: translate(-50%, -50%) scale(1.55); }
   }
 
+  /* Overlapping DOOM flame wordmark matching user mockup */
+  .wordmark-overlap {
+    position: relative; z-index: 5;
+    height: 76%;
+    width: auto;
+    margin-left: -110px;
+    margin-bottom: -4px;
+    mix-blend-mode: lighten;
+    pointer-events: none;
+    animation: wordFloat 3.6s ease-in-out infinite;
+  }
+  .fig-stage.distress .wordmark-overlap {
+    filter: hue-rotate(-135deg) saturate(1.45) brightness(1.08);
+  }
+  .fig-stage.decoy .wordmark-overlap {
+    filter: hue-rotate(36deg) saturate(1.2);
+  }
+  @keyframes wordFloat {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-3px); }
+  }
+
   canvas#fx {
     position: absolute; inset: 0; width: 100%; height: 100%;
     z-index: 4; pointer-events: none;
   }
 
-  /* Compact state label & audio trigger */
   .hud-top {
-    position: absolute; top: 8px; left: 10px; right: 10px; z-index: 6;
+    position: absolute; top: 10px; left: 12px; right: 12px; z-index: 6;
     display: flex; justify-content: space-between; align-items: center;
     pointer-events: none;
   }
   .state-pill {
     font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em;
-    padding: 3px 8px; border-radius: 999px;
+    padding: 3px 9px; border-radius: 999px;
     background: rgba(5, 4, 10, 0.85);
     border: 1px solid rgba(52, 211, 153, 0.55); color: #34D399;
   }
@@ -188,13 +216,12 @@ _FIGURE_HTML = """
   .fig-stage.decoy .state-pill {
     border-color: rgba(0, 229, 255, 0.72); color: #67E8F9;
   }
-
   .sfx-btn {
     pointer-events: auto;
     cursor: pointer;
-    font-family: Consolas, monospace; font-size: 9.5px; font-weight: 700;
+    font-family: Consolas, monospace; font-size: 10px; font-weight: 700;
     letter-spacing: 0.08em;
-    padding: 4px 9px; border-radius: 999px;
+    padding: 5px 11px; border-radius: 999px;
     background: rgba(10, 7, 18, 0.90);
     color: #DDD6FE;
     border: 1px solid rgba(196, 181, 253, 0.45);
@@ -222,21 +249,24 @@ _FIGURE_HTML = """
 </style>
 </head>
 <body>
-<div id="stage" class="fig-stage __MODE__">
+<div id="stage" class="fig-stage __MODE__ __EXTRA_CLS__">
   <div class="hud-top">
     <span id="statePill" class="state-pill">__LABEL__</span>
     <button id="sfxBtn" class="sfx-btn" onclick="toggleAudio()">🔇 AUDIO</button>
   </div>
 
-  <div id="actor" class="actor">
-    <img class="fig-img" src="__IMG_URI__" alt="Animated armored figure" />
-    <div class="eye-glow eye-l"></div>
-    <div class="eye-glow eye-r"></div>
-    <div class="gauntlet-orb"></div>
+  <div class="lockup">
+    <div id="actor" class="actor">
+      <img class="fig-img" src="__IMG_URI__" alt="Animated armored figure" />
+      <div class="eye-glow eye-l"></div>
+      <div class="eye-glow eye-r"></div>
+      <div class="gauntlet-orb"></div>
+    </div>
+    __WORDMARK_HTML__
   </div>
 
   <canvas id="fx"></canvas>
-  <div class="hud-bottom">__CAPTION__</div>
+  __BOTTOM_HTML__
 </div>
 
 <script>
@@ -247,10 +277,10 @@ const canvas = document.getElementById("fx");
 const ctx = canvas.getContext("2d");
 const sfxBtn = document.getElementById("sfxBtn");
 
-let W = 360, H = CFG.height;
+let W = 600, H = CFG.height;
 function resize() {
   const r = stage.getBoundingClientRect();
-  W = r.width || 360; H = r.height || CFG.height;
+  W = r.width || 600; H = r.height || CFG.height;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = W * dpr; canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -258,7 +288,6 @@ function resize() {
 resize();
 window.addEventListener("resize", resize);
 
-// Subtle mouse-tracking 3D parallax
 stage.addEventListener("mousemove", e => {
   const r = stage.getBoundingClientRect();
   const nx = (e.clientX - r.left) / r.width - 0.5;
@@ -271,16 +300,15 @@ stage.addEventListener("mouseleave", () => {
   actor.style.marginTop = "0px";
 });
 
-// Live particles + crackling lightning arcs matching mode
 const isDistress = CFG.mode === "distress";
 const isDecoy = CFG.mode === "decoy";
 const mainCol = isDistress ? "#FF2A4B" : isDecoy ? "#00E5FF" : "#34D399";
 const altCol  = isDistress ? "#FF6B81" : "#A78BFA";
 
 const sparks = Array.from({ length: isDistress ? 46 : 30 }, (_, i) => ({
-  x: Math.random() * 400,
+  x: Math.random() * 800,
   y: Math.random() * CFG.height,
-  r: 1 + Math.random() * (isDistress ? 2.6 : 1.9),
+  r: 1 + Math.random() * (isDistress ? 2.5 : 1.9),
   vy: (isDistress ? 1.1 : 0.45) + Math.random() * 0.9,
   vx: (Math.random() - 0.5) * (isDistress ? 1.1 : 0.35),
   col: i % 2 === 0 ? mainCol : altCol,
@@ -290,8 +318,8 @@ const sparks = Array.from({ length: isDistress ? 46 : 30 }, (_, i) => ({
 function drawLightning() {
   const chance = isDistress ? 0.24 : 0.08;
   if (Math.random() > chance) return;
-  let x = W * (0.40 + Math.random() * 0.20);
-  let y = H * (0.42 + Math.random() * 0.16);
+  let x = W * (0.28 + Math.random() * 0.24);
+  let y = H * (0.38 + Math.random() * 0.22);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(x, y);
@@ -332,9 +360,7 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-// ------------------------------------------------------------------
-// Original Web Audio API Synthesizer (no copyrighted clips / zero MP3)
-// ------------------------------------------------------------------
+// Original Web Audio API Synthesizer (preserved)
 let audioCtx = null, masterGain = null, playing = false, pulseTimer = null;
 
 function stopAudio() {
@@ -354,7 +380,6 @@ function startAudio() {
   masterGain.connect(audioCtx.destination);
 
   if (isDistress) {
-    // Urgent low-pass distress alarm pulse + unstable sub rumble
     const rumble = audioCtx.createOscillator();
     const rGain = audioCtx.createGain();
     rumble.type = "sawtooth";
@@ -379,7 +404,6 @@ function startAudio() {
       o.start(t); o.stop(t + 0.35);
     }, 620);
   } else {
-    // Deep armored villain sub-bass power drone + metallic fifth overtone
     [55, 82.4, 110].forEach((freq, idx) => {
       const o = audioCtx.createOscillator();
       const lp = audioCtx.createBiquadFilter();
@@ -391,7 +415,6 @@ function startAudio() {
       o.connect(lp); lp.connect(g); g.connect(masterGain);
       o.start();
     });
-    // Occasional energy crackle chime
     pulseTimer = setInterval(() => {
       if (!audioCtx) return;
       const o = audioCtx.createOscillator();
@@ -421,8 +444,10 @@ function toggleAudio() {
 """
 
 
-def render_doom_figure(mode: str = "power", height: int = 330):
-    uri = _load_figure_uri()
+def render_doom_figure(mode: str = "power", height: int = 230, show_wordmark: bool = False, show_caption: bool = False, borderless: bool = False):
+    fig_uri = _load_uri("assets/doom_figure.jpg", "assets/doom_figure.jpeg", "assets/doom_figure.png", "assets/doom_figure.webp")
+    logo_uri = _load_uri("assets/doom_logo.jpg", "assets/doom_logo.png", "assets/doom_logo.webp")
+
     if mode == "distress":
         label = "DISTRESS // OVERLOAD"
         caption = "BREACH ACTIVE — SYSTEMS STRAINED"
@@ -433,14 +458,19 @@ def render_doom_figure(mode: str = "power", height: int = 330):
         label = "POWER // ARMED"
         caption = "CLICK AUDIO FOR SYNTH HUM"
 
+    wm_html = f'<img class="wordmark-overlap" src="{logo_uri}" alt="DOOM" />' if (show_wordmark and logo_uri) else ""
+    bottom_html = f'<div class="hud-bottom">{caption}</div>' if show_caption else ""
+
     cfg = json.dumps({"mode": mode, "height": height})
     html = (
         _FIGURE_HTML
         .replace("__HEIGHT__", str(height))
         .replace("__MODE__", mode)
+        .replace("__EXTRA_CLS__", "borderless" if borderless else "")
         .replace("__LABEL__", label)
-        .replace("__CAPTION__", caption)
-        .replace("__IMG_URI__", uri)
+        .replace("__IMG_URI__", fig_uri)
+        .replace("__WORDMARK_HTML__", wm_html)
+        .replace("__BOTTOM_HTML__", bottom_html)
         .replace("__CFG__", cfg)
     )
     components.html(html, height=height + 6, scrolling=False)
