@@ -450,14 +450,14 @@ requestAnimationFrame(draw);
 // Monochrome inverted circle cursor (mix-blend-mode: difference)
 (function() {
   const c = document.createElement("div");
-  c.style.cssText = "position:fixed;top:0;left:0;width:26px;height:26px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:999999;transform:translate(-50%,-50%);opacity:0;transition:width .18s ease,height .18s ease,opacity .15s ease;";
+  c.style.cssText = "position:fixed;top:0;left:0;width:16px;height:16px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:999999;transform:translate(-50%,-50%);opacity:0;transition:width .18s ease,height .18s ease,opacity .15s ease;";
   document.body.appendChild(c);
   document.body.style.cursor = "none";
   let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
   document.addEventListener("mousemove", e => {
     tx = e.clientX; ty = e.clientY;
     if (!vis) { cx = tx; cy = ty; vis = true; c.style.opacity = "1"; }
-    const sz = hovered ? "40px" : "26px";
+    const sz = hovered ? "26px" : "16px";
     c.style.width = sz; c.style.height = sz;
   });
   document.addEventListener("mouseleave", () => { vis = false; c.style.opacity = "0"; });
