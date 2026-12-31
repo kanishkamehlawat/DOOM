@@ -74,6 +74,58 @@ _st_components.html(
           requestAnimationFrame(loop);
         })();
       }
+
+      // Always-on sci-fi button beep SFX (Web Audio API, fires instantly on pointerdown)
+      if (!doc.defaultView.__doomSfxInstalled) {
+        doc.defaultView.__doomSfxInstalled = true;
+        let _ac = null;
+        function getAC() {
+          const AC = doc.defaultView.AudioContext || doc.defaultView.webkitAudioContext;
+          if (!AC) return null;
+          if (!_ac || _ac.state === "closed") _ac = new AC();
+          if (_ac.state === "suspended") _ac.resume().catch(() => {});
+          return _ac;
+        }
+        function tone(freq, endFreq, dur, type, vol, delay) {
+          const ac = getAC();
+          if (!ac) return;
+          const t0 = ac.currentTime + (delay || 0);
+          const o = ac.createOscillator();
+          const g = ac.createGain();
+          o.type = type || "square";
+          o.frequency.setValueAtTime(freq, t0);
+          if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(ac.destination);
+          o.start(t0); o.stop(t0 + dur + 0.02);
+        }
+        function playBtnSfx(label) {
+          const txt = (label || "").toUpperCase();
+          if (txt.includes("LAUNCH")) {
+            tone(280, 560, 0.09, "sawtooth", 0.09, 0);
+            tone(560, 140, 0.22, "triangle", 0.11, 0.09);
+          } else if (txt.includes("APPLY")) {
+            tone(520, 620, 0.07, "triangle", 0.09, 0);
+            tone(780, 920, 0.11, "sine", 0.10, 0.07);
+          } else if (txt.includes("RESET")) {
+            tone(560, 260, 0.14, "triangle", 0.08, 0);
+          } else if (txt.includes("HOME")) {
+            tone(460, 320, 0.09, "sine", 0.08, 0);
+          } else if (txt.includes("EXPORT")) {
+            tone(640, 880, 0.08, "sine", 0.08, 0);
+            tone(960, 960, 0.09, "sine", 0.07, 0.08);
+          } else {
+            tone(680, 520, 0.055, "square", 0.055, 0);
+          }
+        }
+        doc.addEventListener("pointerdown", e => {
+          const btn = e.target && e.target.closest ? e.target.closest("button, [role='button'], [data-baseweb='select']") : null;
+          if (!btn) return;
+          playBtnSfx(btn.innerText || btn.textContent || "");
+        }, true);
+      }
     } catch (e) {}
     </script>
     """,

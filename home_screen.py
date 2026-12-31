@@ -741,6 +741,32 @@ requestAnimationFrame(frame);
     requestAnimationFrame(loop);
   })();
 })();
+
+// Always-on UI click beep SFX inside Home Screen iframe
+(function() {
+  let _ac = null;
+  function beep(f1, f2, dur, type, vol) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_ac || _ac.state === "closed") _ac = new AC();
+    if (_ac.state === "suspended") _ac.resume().catch(() => {});
+    const t = _ac.currentTime;
+    const o = _ac.createOscillator(), g = _ac.createGain();
+    o.type = type || "triangle";
+    o.frequency.setValueAtTime(f1, t);
+    o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.08, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(_ac.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  document.addEventListener("pointerdown", e => {
+    if (e.target.closest(".replay-btn")) beep(520, 820, 0.10, "triangle", 0.09);
+    else if (e.target.closest(".mcard")) beep(660, 480, 0.06, "sine", 0.07);
+    else if (e.target.closest(".preloader")) beep(440, 260, 0.09, "triangle", 0.07);
+  }, true);
+})();
 </script>
 </body>
 </html>

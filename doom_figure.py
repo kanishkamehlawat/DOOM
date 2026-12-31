@@ -460,6 +460,24 @@ function toggleAudio() {
     requestAnimationFrame(loop);
   })();
 })();
+
+// Always-on crisp button beep inside figure widget
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest("button")) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  const ac = new AC();
+  const t = ac.currentTime;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(720, t);
+  o.frequency.exponentialRampToValueAtTime(480, t + 0.07);
+  g.gain.setValueAtTime(0.08, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.connect(g); g.connect(ac.destination);
+  o.start(t); o.stop(t + 0.09);
+  setTimeout(() => ac.close().catch(() => {}), 220);
+}, true);
 </script>
 </body>
 </html>
