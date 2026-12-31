@@ -4,7 +4,10 @@ import random
 from datetime import datetime
 import networkx as nx
 import streamlit as st
+import importlib
 from radar_canvas import render_doomsday_radar
+import home_screen
+importlib.reload(home_screen)
 from home_screen import render_home_screen
 
 # ------------------------------------------------------------------
@@ -40,14 +43,14 @@ if st.session_state.view == "home":
             font-weight: 800 !important;
             letter-spacing: 0.14em !important;
             padding: 0.85rem 1.8rem !important;
-            background: linear-gradient(90deg, #00A844, #00E676, #00C853) !important;
-            color: #020804 !important;
-            border: 1px solid #69F0AE !important;
+            background: linear-gradient(90deg, #34D399, #8B5CF6, #C4B5FD) !important;
+            color: #05030A !important;
+            border: 1px solid #E9D5FF !important;
             border-radius: 10px !important;
-            box-shadow: 0 0 28px rgba(0, 230, 118, 0.55) !important;
+            box-shadow: 0 0 26px rgba(167, 139, 250, 0.48), 0 0 14px rgba(52, 211, 153, 0.25) !important;
         }
         div.stButton > button[kind="primary"]:hover {
-            box-shadow: 0 0 42px rgba(0, 230, 118, 0.92) !important;
+            box-shadow: 0 0 38px rgba(196, 181, 253, 0.82), 0 0 20px rgba(52, 211, 153, 0.45) !important;
         }
         </style>
         """,

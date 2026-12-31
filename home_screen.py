@@ -357,12 +357,11 @@ _HOME_HTML = """
 
   <!-- Minimal Website Navbar -->
   <div class="nav">
-    <div class="brand"><span class="dot"></span> DOOM - BACHALE</div>
+    <div class="brand"><span class="dot"></span> DOOM - BACHALE <button class="replay-btn" onclick="replayDeal()" style="margin-left:10px;">↻ DEAL AGAIN</button></div>
     <div class="nav-right">
       <span>CYBER DEFENSE SIMULATOR</span>
       <span>DEVICES: <b>08</b></span>
       <span>RESPONSES: <b>04</b></span>
-      <button class="replay-btn" onclick="replayDeal()">↻ DEAL AGAIN</button>
     </div>
   </div>
 
