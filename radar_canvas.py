@@ -447,22 +447,23 @@ canvas.addEventListener('mouseleave', () => { hovered = null; tip.style.display 
 
 requestAnimationFrame(draw);
 
-// Monochrome inverted circle cursor (mix-blend-mode: difference)
+// Monochrome inverted circle cursor (always visible + mix-blend-mode: difference)
 (function() {
   const c = document.createElement("div");
-  c.style.cssText = "position:fixed;top:0;left:0;width:16px;height:16px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:999999;transform:translate(-50%,-50%);opacity:0;transition:width .18s ease,height .18s ease,opacity .15s ease;";
+  c.style.cssText = "position:fixed;top:0;left:0;width:18px;height:18px;border-radius:50%;background:#FFFFFF;mix-blend-mode:difference;pointer-events:none;z-index:999999;transform:translate(-50%,-50%);opacity:0;transition:width .16s ease,height .16s ease,opacity .12s ease;";
   document.body.appendChild(c);
-  document.body.style.cursor = "none";
+  document.body.style.cursor = 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 20 20\'%3E%3Ccircle cx=\'10\' cy=\'10\' r=\'6.5\' fill=\'%23ffffff\' stroke=\'%23000000\' stroke-width=\'1.5\'/%3E%3C/svg%3E") 10 10, auto';
   let tx = -100, ty = -100, cx = -100, cy = -100, vis = false;
-  document.addEventListener("mousemove", e => {
+  document.addEventListener("pointermove", e => {
     tx = e.clientX; ty = e.clientY;
-    if (!vis) { cx = tx; cy = ty; vis = true; c.style.opacity = "1"; }
-    const sz = hovered ? "26px" : "16px";
+    if (!vis) { cx = tx; cy = ty; vis = true; }
+    c.style.opacity = "1";
+    const sz = hovered ? "28px" : "18px";
     c.style.width = sz; c.style.height = sz;
-  });
-  document.addEventListener("mouseleave", () => { vis = false; c.style.opacity = "0"; });
+  }, true);
+  document.documentElement.addEventListener("pointerleave", () => { vis = false; c.style.opacity = "0"; });
   (function loop() {
-    cx += (tx - cx) * 0.24; cy += (ty - cy) * 0.24;
+    cx += (tx - cx) * 0.30; cy += (ty - cy) * 0.30;
     c.style.left = cx + "px"; c.style.top = cy + "px";
     requestAnimationFrame(loop);
   })();
