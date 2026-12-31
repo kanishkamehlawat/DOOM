@@ -479,13 +479,34 @@ const preSfxBtn = document.getElementById("preSfxBtn");
 
 const DURATION_MS = 5000;
 const TICK_MS = 50;
-let preAudioCtx = null, prePulseTimer = null, prePlaying = false;
+let preAudioCtx = null, prePulseTimer = null, preSwellTimer = null, prePlaying = false;
 
 function stopPreAudio() {
   prePlaying = false;
   if (prePulseTimer) { clearInterval(prePulseTimer); prePulseTimer = null; }
+  if (preSwellTimer) { clearInterval(preSwellTimer); preSwellTimer = null; }
   if (preAudioCtx) { try { preAudioCtx.close(); } catch (e) {} preAudioCtx = null; }
   if (preSfxBtn) { preSfxBtn.classList.remove("on"); preSfxBtn.textContent = "🔇 AUDIO"; }
+}
+function preBrass(ac, dest) {
+  const t = ac.currentTime;
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass"; lp.Q.value = 2.6;
+  lp.frequency.setValueAtTime(75, t);
+  lp.frequency.exponentialRampToValueAtTime(280, t + 1.2);
+  lp.frequency.exponentialRampToValueAtTime(65, t + 3.0);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.18, t + 0.85);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 3.1);
+  lp.connect(g); g.connect(dest);
+  [55, 73.4, 110].forEach(f => {
+    [-0.5, 0, 0.5].forEach(d => {
+      const o = ac.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = f + d;
+      o.connect(lp); o.start(t); o.stop(t + 3.2);
+    });
+  });
 }
 function togglePreAudio() {
   if (prePlaying) { stopPreAudio(); return; }
@@ -493,32 +514,37 @@ function togglePreAudio() {
   if (!AC) return;
   preAudioCtx = new AC();
   const mg = preAudioCtx.createGain();
-  mg.gain.value = 0.14; mg.connect(preAudioCtx.destination);
-  [55, 82.4, 110].forEach((freq, idx) => {
+  mg.gain.value = 0.24; mg.connect(preAudioCtx.destination);
+  const bf = preAudioCtx.createBiquadFilter();
+  bf.type = "lowpass"; bf.frequency.value = 115; bf.Q.value = 1.6;
+  const bg = preAudioCtx.createGain(); bg.gain.value = 0.34;
+  bf.connect(bg); bg.connect(mg);
+  [36.7, 73.4, 73.9, 110].forEach((f, i) => {
     const o = preAudioCtx.createOscillator();
-    const lp = preAudioCtx.createBiquadFilter();
-    const g = preAudioCtx.createGain();
-    o.type = idx === 1 ? "triangle" : "sawtooth";
-    o.frequency.value = freq;
-    lp.type = "lowpass"; lp.frequency.value = idx === 0 ? 130 : 260;
-    g.gain.value = idx === 0 ? 0.55 : 0.16;
-    o.connect(lp); lp.connect(g); g.connect(mg); o.start();
+    o.type = i === 0 ? "triangle" : "sawtooth";
+    o.frequency.value = f;
+    o.connect(bf); o.start();
   });
+  const lfo = preAudioCtx.createOscillator(), lg = preAudioCtx.createGain();
+  lfo.frequency.value = 0.16; lg.gain.value = 50;
+  lfo.connect(lg); lg.connect(bf.frequency); lfo.start();
+  preBrass(preAudioCtx, mg);
   prePulseTimer = setInterval(() => {
     if (!preAudioCtx) return;
-    const o = preAudioCtx.createOscillator();
-    const g = preAudioCtx.createGain();
     const t = preAudioCtx.currentTime;
-    o.type = "sine";
-    o.frequency.setValueAtTime(320 + Math.random() * 180, t);
-    o.frequency.exponentialRampToValueAtTime(110, t + 0.22);
-    g.gain.setValueAtTime(0.18, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-    o.connect(g); g.connect(mg); o.start(t); o.stop(t + 0.25);
-  }, 1600);
+    const o = preAudioCtx.createOscillator(), g = preAudioCtx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(92, t);
+    o.frequency.exponentialRampToValueAtTime(32, t + 0.34);
+    g.gain.setValueAtTime(0.45, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.40);
+    o.connect(g); g.connect(mg); o.start(t); o.stop(t + 0.42);
+  }, 1800);
+  preSwellTimer = setInterval(() => {
+    if (preAudioCtx) preBrass(preAudioCtx, mg);
+  }, 4600);
   prePlaying = true;
   preSfxBtn.classList.add("on");
-  preSfxBtn.textContent = "🔊 POWER ON";
+  preSfxBtn.textContent = "🔊 DOOM ON";
 }
 
 let elapsed = 0, preDone = false;
@@ -740,9 +766,9 @@ requestAnimationFrame(frame);
     o.start(t); o.stop(t + dur + 0.02);
   }
   document.addEventListener("pointerdown", e => {
-    if (e.target.closest(".replay-btn")) beep(520, 820, 0.10, "triangle", 0.09);
-    else if (e.target.closest(".mcard")) beep(660, 480, 0.06, "sine", 0.07);
-    else if (e.target.closest(".preloader")) beep(440, 260, 0.09, "triangle", 0.07);
+    if (e.target.closest(".replay-btn")) beep(180, 72, 0.11, "triangle", 0.16);
+    else if (e.target.closest(".mcard")) beep(135, 58, 0.08, "triangle", 0.13);
+    else if (e.target.closest(".preloader")) beep(110, 42, 0.14, "sine", 0.18);
   }, true);
 })();
 </script>

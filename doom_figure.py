@@ -360,15 +360,55 @@ function frame() {
 }
 requestAnimationFrame(frame);
 
-// Original Web Audio API Synthesizer (preserved)
-let audioCtx = null, masterGain = null, playing = false, pulseTimer = null;
+// Dark Cinematic Doom Synth (Hans Zimmer-style sub-bass, dark brass swell & war-drum heartbeat)
+let audioCtx = null, masterGain = null, playing = false, pulseTimer = null, swellTimer = null;
 
 function stopAudio() {
   playing = false;
   if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+  if (swellTimer) { clearInterval(swellTimer); swellTimer = null; }
   if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
   sfxBtn.classList.remove("on");
   sfxBtn.textContent = "🔇 AUDIO";
+}
+
+function makeBrassChord(ac, dest, freqs, cutoff, vol, dur) {
+  const t = ac.currentTime;
+  const lp = ac.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.Q.value = 2.8;
+  lp.frequency.setValueAtTime(75, t);
+  lp.frequency.exponentialRampToValueAtTime(cutoff, t + dur * 0.42);
+  lp.frequency.exponentialRampToValueAtTime(68, t + dur);
+
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + dur * 0.28);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  lp.connect(g); g.connect(dest);
+
+  freqs.forEach(f => {
+    [-0.5, 0, 0.5].forEach(det => {
+      const o = ac.createOscillator();
+      o.type = "sawtooth";
+      o.frequency.value = f + det;
+      o.connect(lp);
+      o.start(t); o.stop(t + dur + 0.05);
+    });
+  });
+}
+
+function drumHit(ac, dest, startF, endF, vol, dur, delay) {
+  const t = ac.currentTime + (delay || 0);
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(startF, t);
+  o.frequency.exponentialRampToValueAtTime(endF, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.06);
+  o.connect(g); g.connect(dest);
+  o.start(t); o.stop(t + dur + 0.08);
 }
 
 function startAudio() {
@@ -376,70 +416,74 @@ function startAudio() {
   if (!AC) return;
   audioCtx = new AC();
   masterGain = audioCtx.createGain();
-  masterGain.gain.value = 0.14;
+  masterGain.gain.value = 0.24;
   masterGain.connect(audioCtx.destination);
 
-  if (isDistress) {
-    const rumble = audioCtx.createOscillator();
-    const rGain = audioCtx.createGain();
-    rumble.type = "sawtooth";
-    rumble.frequency.value = 52;
-    const lp = audioCtx.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 180;
-    rGain.gain.value = 0.55;
-    rumble.connect(lp); lp.connect(rGain); rGain.connect(masterGain);
-    rumble.start();
+  // Continuous ominous dark sub-bass + detuned drone bed
+  const bedFilter = audioCtx.createBiquadFilter();
+  bedFilter.type = "lowpass";
+  bedFilter.frequency.value = isDistress ? 155 : 118;
+  bedFilter.Q.value = 1.6;
+  const bedGain = audioCtx.createGain();
+  bedGain.gain.value = 0.34;
+  bedFilter.connect(bedGain); bedGain.connect(masterGain);
 
+  // Distress uses dissonant tritone (D2 + Ab2) for dread; Power uses massive dark fifth (D1 + D2 + A2)
+  const bedFreqs = isDistress
+    ? [36.7, 73.4, 73.9, 103.8]
+    : [36.7, 73.4, 73.9, 110.0];
+  bedFreqs.forEach((f, i) => {
+    const o = audioCtx.createOscillator();
+    o.type = i === 0 ? "triangle" : "sawtooth";
+    o.frequency.value = f;
+    o.connect(bedFilter);
+    o.start();
+  });
+
+  // Slow breathing filter modulation
+  const lfo = audioCtx.createOscillator();
+  const lfoAmt = audioCtx.createGain();
+  lfo.frequency.value = isDistress ? 0.45 : 0.16;
+  lfoAmt.gain.value = isDistress ? 80 : 48;
+  lfo.connect(lfoAmt); lfoAmt.connect(bedFilter.frequency);
+  lfo.start();
+
+  // Opening dark brass "BWAAAM" immediately on start
+  makeBrassChord(audioCtx, masterGain, isDistress ? [73.4, 103.8, 146.8] : [55, 73.4, 110], isDistress ? 360 : 280, isDistress ? 0.20 : 0.17, 2.8);
+
+  if (isDistress) {
+    // Urgent double war-drum heartbeat (dum-dum)
     pulseTimer = setInterval(() => {
       if (!audioCtx) return;
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "triangle";
-      const t = audioCtx.currentTime;
-      o.frequency.setValueAtTime(195, t);
-      o.frequency.exponentialRampToValueAtTime(92, t + 0.28);
-      g.gain.setValueAtTime(0.45, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
-      o.connect(g); g.connect(masterGain);
-      o.start(t); o.stop(t + 0.35);
-    }, 620);
+      drumHit(audioCtx, masterGain, 98, 34, 0.48, 0.22, 0);
+      drumHit(audioCtx, masterGain, 84, 30, 0.34, 0.20, 0.22);
+    }, 950);
+    swellTimer = setInterval(() => {
+      if (!audioCtx) return;
+      makeBrassChord(audioCtx, masterGain, [73.4, 103.8, 146.8], 380, 0.18, 2.4);
+    }, 3400);
   } else {
-    [55, 82.4, 110].forEach((freq, idx) => {
-      const o = audioCtx.createOscillator();
-      const lp = audioCtx.createBiquadFilter();
-      const g = audioCtx.createGain();
-      o.type = idx === 1 ? "triangle" : "sawtooth";
-      o.frequency.value = freq;
-      lp.type = "lowpass"; lp.frequency.value = idx === 0 ? 130 : 260;
-      g.gain.value = idx === 0 ? 0.55 : 0.16;
-      o.connect(lp); lp.connect(g); g.connect(masterGain);
-      o.start();
-    });
+    // Deep slow imposing taiko pulse + dark Doom brass swell
     pulseTimer = setInterval(() => {
       if (!audioCtx) return;
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      const t = audioCtx.currentTime;
-      o.type = "sine";
-      o.frequency.setValueAtTime(320 + Math.random() * 180, t);
-      o.frequency.exponentialRampToValueAtTime(110, t + 0.22);
-      g.gain.setValueAtTime(0.18, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      o.connect(g); g.connect(masterGain);
-      o.start(t); o.stop(t + 0.25);
-    }, 1600);
+      drumHit(audioCtx, masterGain, 92, 32, 0.44, 0.34, 0);
+    }, 1800);
+    swellTimer = setInterval(() => {
+      if (!audioCtx) return;
+      makeBrassChord(audioCtx, masterGain, [55, 73.4, 110], 270, 0.15, 3.4);
+    }, 4800);
   }
 
   playing = true;
   sfxBtn.classList.add("on");
-  sfxBtn.textContent = isDistress ? "🔊 ALARM ON" : "🔊 POWER ON";
+  sfxBtn.textContent = isDistress ? "🔊 ALARM ON" : "🔊 DOOM ON";
 }
 
 function toggleAudio() {
   if (playing) stopAudio(); else startAudio();
 }
 
-// Always-on crisp button beep inside figure widget
+// Heavy dark tactical button click inside figure widget
 document.addEventListener("pointerdown", e => {
   if (!e.target.closest("button")) return;
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -448,12 +492,12 @@ document.addEventListener("pointerdown", e => {
   const t = ac.currentTime;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = "triangle";
-  o.frequency.setValueAtTime(720, t);
-  o.frequency.exponentialRampToValueAtTime(480, t + 0.07);
-  g.gain.setValueAtTime(0.08, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(48, t + 0.08);
+  g.gain.setValueAtTime(0.18, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
   o.connect(g); g.connect(ac.destination);
-  o.start(t); o.stop(t + 0.09);
+  o.start(t); o.stop(t + 0.10);
   setTimeout(() => ac.close().catch(() => {}), 220);
 }, true);
 </script>

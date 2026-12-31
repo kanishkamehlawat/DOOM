@@ -64,38 +64,45 @@ _st_components.html(
           if (_ac.state === "suspended") _ac.resume().catch(() => {});
           return _ac;
         }
-        function tone(freq, endFreq, dur, type, vol, delay) {
+        function tone(freq, endFreq, dur, type, vol, delay, cutoff) {
           const ac = getAC();
           if (!ac) return;
           const t0 = ac.currentTime + (delay || 0);
           const o = ac.createOscillator();
+          const lp = ac.createBiquadFilter();
           const g = ac.createGain();
-          o.type = type || "square";
+          lp.type = "lowpass";
+          lp.frequency.value = cutoff || 420;
+          o.type = type || "triangle";
           o.frequency.setValueAtTime(freq, t0);
           if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(vol || 0.08, t0 + 0.008);
+          g.gain.linearRampToValueAtTime(vol || 0.16, t0 + 0.008);
           g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-          o.connect(g); g.connect(ac.destination);
-          o.start(t0); o.stop(t0 + dur + 0.02);
+          o.connect(lp); lp.connect(g); g.connect(ac.destination);
+          o.start(t0); o.stop(t0 + dur + 0.04);
         }
         function playBtnSfx(label) {
           const txt = (label || "").toUpperCase();
           if (txt.includes("LAUNCH")) {
-            tone(280, 560, 0.09, "sawtooth", 0.09, 0);
-            tone(560, 140, 0.22, "triangle", 0.11, 0.09);
+            // Massive dark cinematic impact drop ("THOOM")
+            tone(145, 36, 0.36, "sawtooth", 0.22, 0, 260);
+            tone(88, 32, 0.42, "sine", 0.26, 0.01, 200);
           } else if (txt.includes("APPLY")) {
-            tone(520, 620, 0.07, "triangle", 0.09, 0);
-            tone(780, 920, 0.11, "sine", 0.10, 0.07);
+            // Heavy armored bolt-lock confirm
+            tone(190, 95, 0.08, "triangle", 0.17, 0, 380);
+            tone(110, 55, 0.22, "sawtooth", 0.13, 0.05, 240);
           } else if (txt.includes("RESET")) {
-            tone(560, 260, 0.14, "triangle", 0.08, 0);
+            // Deep power-down exhale
+            tone(185, 52, 0.22, "triangle", 0.16, 0, 300);
           } else if (txt.includes("HOME")) {
-            tone(460, 320, 0.09, "sine", 0.08, 0);
+            tone(160, 72, 0.11, "sine", 0.14, 0, 320);
           } else if (txt.includes("EXPORT")) {
-            tone(640, 880, 0.08, "sine", 0.08, 0);
-            tone(960, 960, 0.09, "sine", 0.07, 0.08);
+            tone(220, 146, 0.12, "triangle", 0.14, 0, 420);
+            tone(146, 110, 0.18, "sine", 0.13, 0.09, 320);
           } else {
-            tone(680, 520, 0.055, "square", 0.055, 0);
+            // Subtle dark mechanical HUD tick
+            tone(180, 78, 0.055, "triangle", 0.11, 0, 360);
           }
         }
         doc.addEventListener("pointerdown", e => {
